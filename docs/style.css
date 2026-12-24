@@ -313,6 +313,7 @@ footer>.call{margin-left:auto}
   .note p{display:block;padding-top:.6em;margin-top:.58em;font-size:clamp(.81rem,3.55vw,1rem);line-height:1.25;text-wrap:balance}
 }
 @media(max-height:740px) and (max-aspect-ratio:1/1){
-  .tag[aria-pressed="true"] .tag-back{background:#111;border-radius:7%;transform:rotateY(0) scale(1.39)}
+  .tag[aria-pressed="true"] .tag-back{background:#111;border-radius:7%;width:158px;height:214px;inset:50% auto auto 50%;translate:-50% -50%;transform:rotateY(0);font-size:15px}
+  .tag[aria-pressed="true"] .tag-back img{width:130px;image-rendering:pixelated}
   .note p{font-size:.79rem}
 }
