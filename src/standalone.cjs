@@ -1,0 +1,15 @@
+// Export a single, self-contained HTML copy for use without a local server.
+const fs=require('node:fs')
+const read=name=>fs.readFileSync('docs/'+name,'utf8')
+const url=file=>{
+ const type=file.endsWith('mp4')?'video/mp4':file.endsWith('svg')?'image/svg+xml':file.endsWith('jpg')?'image/jpeg':file.endsWith('png')?'image/png':'image/webp'
+ return 'data:'+type+';base64,'+fs.readFileSync('docs/'+file).toString('base64')
+}
+const script=read('store.js').replace(/<\/script/gi,'<\\/script')
+const license=['inter-tight-license.txt','three-license.txt'].map(f=>read('assets/'+f)).join('\n')
+const html=read('index.html')
+ .replace('<link rel="stylesheet" href="./style.css">',()=>'<style>'+read('style.css')+'</style>')
+ .replace(/<script defer[^>]+><\/script>/,'')
+ .replace(/\.\/((?:assets\/[\w-]+\.(?:mp4|webp|png|jpg))|icon\.svg)/g,(_,name)=>url(name))
+ .replace('</body>',()=>'<script>'+script+'</script>\n<!-- '+license+' -->\n</body>')
+fs.writeFileSync('../Ittefaq Book Depot.html',html)
