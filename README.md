@@ -31,6 +31,10 @@ The 3D animations use [Three.js](docs/assets/three-license.txt). The typeface is
 
 Use the search button or press `/` to find a section. Choose a class or swipe the shelf horizontally. Select the centre book for a larger view. The catalogue illustrates the range in store. Call to check exact editions and subjects.
 
+[BS books](https://ittefaqbook.shop/#bs-books) opens on Functional English. [Novels](https://ittefaqbook.shop/#novels) has Urdu and English shelves. Visitors can use the arrows, tap a spine, swipe, switch between perspective and straight views, or pause automatic browsing. Search accepts author names, Roman Urdu and Urdu script.
+
+The book records in `docs/index.html` are grouped by `data-list` (`bs`, `ur`, `en`). Each row contains the title, byline, optional short spine title or Urdu title, binding colour and local image path. Update [cover sources](COVERS.md) with each change. The shelf animations are in `src/library.js`, with styles in `docs/library.css`. Urdu titles use [Noto Naskh Arabic](docs/assets/naskh-license.txt).
+
 The school book display features a [Class 10 English textbook](https://mkg.com.pk/products/english-text-book-class-10th). Classes 4–8 use original Ittefaq class markers. The exam shelf shows examples from Hamdard Scholar for [Class 9](https://mkg.com.pk/products/hamdard-scholar-physics-9th-class-up-to-date-papers-exam-practice-2025) and [Class 10](https://mkg.com.pk/products/hamdard-scholar-english-10th-class-up-to-date-papers-exam-2025), and Scholar Easy Exam for [Class 11](https://scholarpublications.pk/shop/products/chemistry-11-easy-exam-up-to-date-solved-papers-2025-26) and [Class 12](https://scholarpublications.pk/shop/products/biology-12-easy-exam-up-to-date-solved-papers-2018-2025).
 
 Scholar Publications supplied the catalogue imagery on these product pages for the featured 2026 Punjab series.

@@ -1,5 +1,6 @@
 import {studio} from './studio.js'
 import {createShelf,fitCovers} from './shelves.js'
+import {createLibrary} from './library.js'
 import {storeHours,discovery} from './storefront.js'
 const get=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
@@ -40,17 +41,21 @@ tag.addEventListener('click',()=>{
 const layers=scenes.map(el=>({
   el,copy:el.querySelector('.story'),art:el.querySelector('.product'),visible:null
 }))
-const colors=[[246,246,244],[225,226,228],[235,232,224],[213,224,237],[229,233,239],[25,25,28],[36,36,41],[14,14,16],[23,22,25],[20,32,54],[214,224,236],[223,229,235],[179,200,228],[41,9,16],[7,43,39],[116,11,22],[222,22,32]]
+const colors=[[246,246,244],[225,226,228],[235,232,224],[213,224,237],[229,233,239],[229,237,245],[244,238,228],[25,25,28],[36,36,41],[14,14,16],[23,22,25],[20,32,54],[214,224,236],[223,229,235],[179,200,228],[41,9,16],[7,43,39],[116,11,22],[222,22,32]]
 const fills=colors.map(color=>'rgb('+color.join(',')+')')
 const canvas=get('#webgl'),videos=all('video')
-const navItems=all('nav a,nav button')
-const links=scenes.map(el=>get('nav a[href="#'+el.id+'"]'))
+const navItems=all('.logo,nav a,nav button')
+const links=scenes.map(el=>get('header a[href="#'+el.id+'"]'))
 const footerCall=get('footer>.call')
 const papers=lookup('#model-papers'),helping=lookup('#helping-books'),uniforms=lookup('#uniforms')
 const paperShelf=createShelf(scenes[papers],false,reduced,request)
 const guideShelf=createShelf(scenes[helping],true,reduced,request)
+const bs=lookup('#bs-books'),novels=lookup('#novels')
+const courses=createLibrary(scenes[bs],reduced,request)
+const fiction=createLibrary(scenes[novels],reduced,request)
+const shelvesByScene=new Map([[papers,paperShelf],[helping,guideShelf],[bs,courses],[novels,fiction]])
 storeHours()
-discovery(paperShelf,guideShelf)
+discovery(paperShelf,guideShelf,courses,fiction)
 
 function close(){
   for(const trigger of dropdowns){
@@ -121,6 +126,8 @@ function measure(){
   h=stage.clientHeight
   portrait=w<=h
   foot=get('footer').offsetHeight
+  courses.measure(w,h,header.offsetHeight,foot)
+  fiction.measure(w,h,header.offsetHeight,foot)
   // Use the small viewport for the scroll step. Browser bars may change the
   // visible height on every swipe without changing this measurement.
   dist=h
@@ -155,10 +162,10 @@ function measure(){
 }
 
 function render(p,dt=0){
-  // The WebGL timeline pauses on the school book while the two interactive
-  // shelves move past it. The clothing and printing keyframes stay in sync.
-  const studioP=p-Math.min(2,Math.max(0,p-(papers-1)))
-  const shelves=ease((p-papers+.97)/.84)*ease((helping+.97-p)/.84)
+  // Pause the WebGL timeline for both pairs of interactive book shelves.
+  const studioP=p-Math.min(2,Math.max(0,p-(papers-1)))-Math.min(2,Math.max(0,p-(bs-1)))
+  const shelves=Math.max(ease((p-papers+.97)/.84)*ease((helping+.97-p)/.84),
+                         ease((p-bs+.97)/.84)*ease((novels+.97-p)/.84))
   const moved=p!==previousPosition
   if(moved){
     previousPosition=p
@@ -184,6 +191,8 @@ function render(p,dt=0){
   wardrobe(studioP)
   paperShelf.draw(p-papers,time,x,y,dt)
   guideShelf.draw(p-helping,time,x,y,dt)
+  courses.draw(p-bs,dt)
+  fiction.draw(p-novels,dt)
   for(let i=0;i<count;i++){
     if(!moved&&!layers[i].visible)continue
     const {el,art,copy}=layers[i]
@@ -285,9 +294,9 @@ document.addEventListener('keydown',e=>{
     return
   }
   if(e.altKey||e.ctrlKey||e.metaKey)return
-  if((scene===papers||scene===helping)&&!nav.classList.contains('shown')&&!header.contains(e.target)&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  if(shelvesByScene.has(scene)&&!nav.classList.contains('shown')&&!header.contains(e.target)&&['ArrowLeft','ArrowRight'].includes(e.key)){
     e.preventDefault()
-    const shelf=scene===papers?paperShelf:guideShelf
+    const shelf=shelvesByScene.get(scene)
     shelf.advance(e.key==='ArrowRight'?1:-1)
     return
   }
@@ -315,7 +324,7 @@ window.addEventListener('wheel',interrupt,{passive:true})
 window.addEventListener('touchstart',e=>{
   inTouch=true
   interrupt()
-  swipe=e.touches.length===1&&!e.target.closest('.bookshelf,dialog,nav')?e.touches[0]:null
+  swipe=e.touches.length===1&&!e.target.closest('.bookshelf,.library,dialog,nav')?e.touches[0]:null
 },{passive:true})
 window.addEventListener('touchend',e=>{
   inTouch=e.touches.length>0
@@ -416,7 +425,7 @@ function boot(){
   document.fonts.ready.then(measure)
   // Centre the same shelf again after focus returns to a transformed book.
   get('#detail').addEventListener('close',()=>{
-    if(!navigating&&(scene===papers||scene===helping)){
+    if(!navigating&&shelvesByScene.has(scene)){
       window.scrollTo(0,Math.round(scene*dist))
       read()
     }

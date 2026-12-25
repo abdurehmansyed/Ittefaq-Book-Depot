@@ -138,7 +138,7 @@ export function studio(canvas){
     if(canvas.hidden!==hidden)canvas.hidden=hidden
     if(hidden)return
     rack(p,t,W,H,mobile,lookX,lookY)
-    const study=1-ease(Math.abs(p-2),.04,.77)
+    const study=(1-ease(Math.abs(p-2),.04,.77))*(1-shelves)
     const open=ease(p,0,.85)
     const gone=ease(p,.49,1.05)
     book.visible=p<.98||study>0

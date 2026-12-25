@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f6f4">
 <title>Ittefaq Book Depot — Books, Stationery &amp; Uniforms in Mandi Bahauddin</title>
-<meta name="description" content="Ittefaq Book Depot, King Road near GHSS, Sohawa, Mandi Bahauddin. Punjab model papers, Scholar helping books, textbooks, uniforms, stationery and printing. Open daily 6 AM to 9 PM.">
+<meta name="description" content="Browse BS books, Urdu and English novels, Punjab model papers, uniforms and stationery at Ittefaq Book Depot, King Road near GHSS, Sohawa, Mandi Bahauddin.">
 <link rel="canonical" href="https://ittefaqbook.shop/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ittefaq Book Depot">
@@ -43,7 +43,8 @@
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./storefront.css?v=2">
 <link rel="preload" href="./assets/hero-mobile.webp" as="image" media="(max-aspect-ratio:1/1)" fetchpriority="high">
-<script defer src="./store.js?v=2" fetchpriority="high"></script>
+<link rel="stylesheet" href="./library.css?v=1">
+<script defer src="./store.js?v=3" fetchpriority="high"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -62,14 +63,20 @@
 <header>
   <a class="logo" href="#home" aria-label="Ittefaq Book Depot home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>Ittefaq Book Depot</span></a>
   <nav id="navigation" aria-label="Main">
-    <a href="#home">Home</a>
+    <div class="dropdown">
+      <button aria-controls="book-menu" aria-expanded="false">Books<svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1 5 5 5-5" stroke="currentColor" fill="none" stroke-width="1.7"/></svg></button>
+      <div id="book-menu" hidden>
+        <a href="#books">School books</a>
+        <a href="#helping-books">Helping books</a>
+        <a href="#university">University books</a>
+        <a href="#bs-books">BS books</a>
+        <a href="#novels">Urdu &amp; English novels</a>
+      </div>
+    </div>
     <a href="#model-papers">Model papers</a>
     <div class="dropdown">
       <button aria-controls="collection-menu" aria-expanded="false">Collections<svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1 5 5 5-5" stroke="currentColor" fill="none" stroke-width="1.7"/></svg></button>
       <div id="collection-menu" hidden>
-        <a href="#books">School books</a>
-        <a href="#helping-books">Helping books</a>
-        <a href="#university">University &amp; BS books</a>
         <a href="#registers">Registers &amp; copies</a>
         <a href="#notebooks">Ittefaq Notebooks</a>
         <a href="#stationery">Stationery</a>
@@ -174,10 +181,128 @@
       <div class="story">
         <div class="label">Higher education</div>
         <h2>University <br>books<span>.</span></h2>
-        <p>Looking for a BS course book? Bring the title, author and semester, or call us to check the edition before you visit.</p>
-        <a class="button ask" href="tel:+923217727200"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg>Call the store</a>
+          <p>From Functional English to calculus, find a book for your semester. Bring your course list to check the edition in store.</p>
+          <div class="book-links"><a class="button" href="#bs-books">Browse BS books<svg class="icon" aria-hidden="true"><use href="#move"/></svg></a><a href="#novels">Explore novels</a></div>
       </div>
       <figure class="product"><img src="./assets/texts.webp" alt="University textbooks" width="800" height="1000" decoding="async"></figure>
+    </section>
+    <section id="bs-books" class="scene library" aria-label="BS books">
+      <div class="story">
+        <h2>BS Books<span>.</span></h2>
+        <div class="layouts" role="group" aria-label="Shelf controls">
+          <button data-flat="0" aria-pressed="true" aria-label="Perspective view" title="Perspective view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9v6m4-9v12M10 3h4v18h-4zM18 6v12m4-9v6"/></svg></button>
+          <button data-flat="1" aria-pressed="false" aria-label="Straight shelf" title="Straight shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5v14M6 5v14M10 5h4v14h-4zM18 5v14m4-14v14"/></svg></button>
+          <button class="reading" aria-label="Pause automatic browsing" title="Pause automatic browsing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14"/><path d="m6 4 13 8-13 8z"/></svg></button>
+        </div>
+      </div>
+      <div class="showcase">
+        <div class="book-flow" role="group" aria-label="Swipe or select a spine to browse"></div>
+        <div class="title-card">
+          <button class="turn-page" aria-label="Previous book"><svg aria-hidden="true" viewBox="0 0 50 16"><path d="M1 8h47l-7-7m7 7-7 7"/></svg></button>
+          <button class="inspect-book" aria-haspopup="dialog">
+            <strong></strong>
+            <span class="byline"></span>
+            <span class="enlarge"><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg>View cover</span>
+          </button>
+          <button class="turn-page" aria-label="Next book"><svg aria-hidden="true" viewBox="0 0 50 16"><path d="M1 8h47l-7-7m7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <script type="application/json" data-list="bs">[
+        ["Functional English","Dr. Muhammad Asif","","#1e4a86","./assets/bs0.webp"],
+        ["Expository Writing","Prof. Jafir Hussain et al.","","#ebd9d5","./assets/bs1.webp"],
+        ["Quantitative Reasoning I","Dr. Muhammad Shahzad Chaudhry","","#172c58","./assets/bs3.webp"],
+        ["Introduction to Psychology","Dr. Malik Mureed Hussain et al.","Psychology","#e4d7c8","./assets/bs14.webp"],
+        ["Programming Fundamentals with C++","Tabir Academy","Programming with C++","#272a33","./assets/bs12.webp"],
+        ["Ideology & Constitution of Pakistan","Muhammad Afaq Naseer et al.","Ideology & Constitution","#214c41","./assets/bs2.webp"],
+        ["Digital Logic Design","C. M. Aslam et al.","","#902336","./assets/bs20.webp"],
+        ["Discrete Mathematics","Z. R. Bhatti","","#26648d","./assets/bs13.webp"],
+        ["Calculus I","Prof. Amjad Ali","","#652b27","./assets/bs16.webp"],
+        ["Organic Chemistry","Ghulam Rasool Chaudhary","","#d7a269","./assets/bs17.webp"],
+        ["Introduction to Computer","Waheed Hassan et al.","","#333947","./assets/bs6.webp"],
+        ["Civics & Community Engagement","Dr. Arfan Latif","Civics & Community","#d8ab60","./assets/bs4.webp"],
+        ["Applications of ICT","Ghulam Irtaza Sheikh","Information Technology","#ece8de","./assets/bs5.webp"],
+        ["Tafheem Islamiyat","Dr. Muhammad Nawaz Ch. et al.","","#8a513e","./assets/bs8.webp"],
+        ["Introduction to Linguistics","Prof. Muhammad Sajid Iqbal","Linguistics","#dde6dd","./assets/bs11.webp"],
+        ["Introduction to Clinical Psychology","Jeffrey E. Hecker & Geoffrey L. Thorpe","Clinical Psychology","#d9e4e4","./assets/bs21.webp"],
+        ["Statistics for Economists","M. Shahzad Chaudhry","","#43426e","./assets/bs18.webp"],
+        ["Environmental Science","Prof. Dr. Muhammad Khalid Baloch","","#176260","./assets/bs9.webp"],
+        ["Quantitative Reasoning II","Dr. M. Imran Bhatti","","#16372a","./assets/bs19.webp"],
+        ["Business Mathematics","Al-Rehan Publications","","#d1b55f","./assets/bs23.webp"],
+        ["Calculus with Analytic Geometry","Ilmi Kitab Khana","Analytic Geometry","#316190","./assets/bs22.webp"],
+        ["A History of English Literature","T. Singh","English Literature","#ab3825","./assets/bs10.webp"],
+        ["Entrepreneurship","Prof. Dr. Muhammad Imran","","#262931","./assets/bs7.webp"]
+      ]</script>
+    </section>
+    <section id="novels" class="scene library" aria-label="Urdu and English novels">
+      <div class="story">
+        <h2>Novels<span>.</span></h2>
+        <div class="languages" role="group" aria-label="Novel language">
+          <button data-lang="ur" aria-pressed="true">Urdu <span lang="ur">اردو</span></button>
+          <button data-lang="en" aria-pressed="false">English</button>
+        </div>
+        <div class="layouts" role="group" aria-label="Shelf controls">
+          <button data-flat="0" aria-pressed="true" aria-label="Perspective view" title="Perspective view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9v6m4-9v12M10 3h4v18h-4zM18 6v12m4-9v6"/></svg></button>
+          <button data-flat="1" aria-pressed="false" aria-label="Straight shelf" title="Straight shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5v14M6 5v14M10 5h4v14h-4zM18 5v14m4-14v14"/></svg></button>
+          <button class="reading" aria-label="Pause automatic browsing" title="Pause automatic browsing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14"/><path d="m6 4 13 8-13 8z"/></svg></button>
+        </div>
+      </div>
+      <div class="showcase">
+        <div class="book-flow" role="group" aria-label="Swipe or select a spine to browse"></div>
+        <div class="title-card">
+          <button class="turn-page" aria-label="Previous book"><svg aria-hidden="true" viewBox="0 0 50 16"><path d="M1 8h47l-7-7m7 7-7 7"/></svg></button>
+          <button class="inspect-book" aria-haspopup="dialog">
+            <strong></strong>
+            <span class="byline"></span>
+            <span class="enlarge"><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg>View cover</span>
+          </button>
+          <button class="turn-page" aria-label="Next book"><svg aria-hidden="true" viewBox="0 0 50 16"><path d="M1 8h47l-7-7m7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <script type="application/json" data-list="ur">[
+        ["Peer-e-Kamil","Umera Ahmed","پیرِ کامل","#12233f","./assets/nov0.webp"],
+        ["Jannat Kay Pattay","Nimra Ahmed","جنت کے پتے","#1f354e","./assets/nov5.webp"],
+        ["Raja Gidh","Bano Qudsia","راجہ گدھ","#eeba54","./assets/nov6.webp"],
+        ["Namal","Nimra Ahmed","نمل","#262930","./assets/nov13.webp"],
+        ["Amar Bail","Umera Ahmed","امر بیل","#e6c489","./assets/nov1.webp"],
+        ["Udaas Naslain","Abdullah Hussain","اداس نسلیں","#256491","./assets/nov16.webp"],
+        ["Haalim","Nimra Ahmed","حالم","#214c42","./assets/nov10.webp"],
+        ["Aab-e-Hayat","Umera Ahmed","آبِ حیات","#116188","./assets/nov2.webp"],
+        ["Aangan","Khadija Mastoor","آنگن","#e1b480","./assets/nov9.webp"],
+        ["Alif","Umera Ahmed","الف","#ecddc6","./assets/nov12.webp"],
+        ["Aks","Umera Ahmed","عکس","#24232c","./assets/nov3.webp"],
+        ["Safar Ki Shaam","Farhat Ishtiaq","سفر کی شام","#31411d","./assets/nov20.webp"],
+        ["Yaaram","Sumaira Hameed","یارم","#864057","./assets/nov15.webp"],
+        ["Man-o-Salwa","Umera Ahmed","من و سلویٰ","#542822","./assets/nov4.webp"],
+        ["Abdullah","Hashim Nadeem","عبداللہ","#37495e","./assets/nov14.webp"],
+        ["Zindagi Gulzar Hai","Umera Ahmed","زندگی گلزار ہے","#433d66","./assets/nov19.webp"],
+        ["Iman Umeed Aur Mohabbat","Umera Ahmed","ایمان، امید اور محبت","#6b4648","./assets/nov7.webp"],
+        ["Aakhir-e-Shab Ke Humsafar","Qurratulain Hyder","آخرِ شب کے ہم سفر","#dbcec3","./assets/nov21.webp"],
+        ["Parizaad","Hashim Nadeem","پری زاد","#c6d6da","./assets/nov18.webp"],
+        ["Aag Ka Darya","Qurratulain Hyder","آگ کا دریا","#b03b2f","./assets/nov8.webp"],
+        ["Mushaf","Nimra Ahmed","مصحف","#e6e5df","./assets/nov11.webp"]
+      ]</script>
+      <script type="application/json" data-list="en">[
+        ["The Kite Runner","Khaled Hosseini","","#bf8645","./assets/english3.webp"],
+        ["The Alchemist","Paulo Coelho","","#e3a054","./assets/english18.webp"],
+        ["The Midnight Library","Matt Haig","","#113751","./assets/english13.webp"],
+        ["Pride and Prejudice","Jane Austen","","#193e38","./assets/english0.webp"],
+        ["The Night Circus","Erin Morgenstern","","#1e2b37","./assets/english16.webp"],
+        ["Little Women","Louisa May Alcott","","#325449","./assets/english6.webp"],
+        ["A Thousand Splendid Suns","Khaled Hosseini","","#b95532","./assets/english11.webp"],
+        ["1984","George Orwell","","#b42124","./assets/english14.webp"],
+        ["The Picture of Dorian Gray","Oscar Wilde","","#302a31","./assets/english4.webp"],
+        ["The Little Prince","Antoine de Saint-Exupéry","","#253f6c","./assets/english19.webp"],
+        ["The Secret Garden","Frances Hodgson Burnett","","#253f32","./assets/english7.webp"],
+        ["The Book Thief","Markus Zusak","","#171718","./assets/english12.webp"],
+        ["Dracula","Bram Stoker","","#1f2329","./assets/english9.webp"],
+        ["Frankenstein","Mary Shelley","","#d6dbe6","./assets/english10.webp"],
+        ["A Tale of Two Cities","Charles Dickens","","#e0d6c1","./assets/english8.webp"],
+        ["The Reluctant Fundamentalist","Mohsin Hamid","","#184330","./assets/english17.webp"],
+        ["The Silent Patient","Alex Michaelides","","#ebdccd","./assets/english20.webp"],
+        ["Jane Eyre","Charlotte Brontë","","#772932","./assets/english2.webp"],
+        ["The Great Gatsby","F. Scott Fitzgerald","","#543729","./assets/english1.webp"],
+        ["Wuthering Heights","Emily Brontë","","#20495b","./assets/english5.webp"]
+      ]</script>
     </section>
     <section id="registers" class="scene chapter">
       <div class="story">
@@ -307,7 +432,7 @@
   <div class="modal-body">
     <button class="dismiss" aria-label="Close search"><svg class="icon" aria-hidden="true"><use href="#exit"/></svg></button>
     <h2 id="find-title">Find in store<span>.</span></h2>
-    <label class="lookup"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><input type="search" placeholder="Try “Class 11”, “DJPS” or “shuttles”" aria-label="Search products and services" autocomplete="off" autofocus></label>
+      <label class="lookup"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><input type="search" placeholder="Search by title, author, class or item" aria-label="Search books, products and services" autocomplete="off" autofocus></label>
     <div class="matches"></div>
     <p class="no-results" hidden>Can’t find it? <a href="tel:+923217727200">Call 0321 7727200</a> to ask.</p>
     <a class="quick-visit" href="#visit"><span class="trading" aria-live="polite"><i aria-hidden="true"></i><b>Store hours</b><span>6:00 AM – 9:00 PM</span></span><span>Visit us <svg class="icon" aria-hidden="true"><use href="#move"/></svg></span></a>
