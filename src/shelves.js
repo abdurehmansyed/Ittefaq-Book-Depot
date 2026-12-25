@@ -60,6 +60,8 @@ function inspect(book,grade,guide){
 export function createShelf(section,guide,reduced,request){
   const shelf=section.querySelector('.shelf')
   const area=shelf.querySelector('.bookshelf')
+  const description=section.querySelector('.story p')
+  const overview=description?.textContent
   const books=Array.from(area.querySelectorAll('.volume'))
   const buttons=Array.from(section.querySelectorAll('.grades button,.years button'))
   const caption=shelf.querySelector('.book-caption')
@@ -82,7 +84,12 @@ export function createShelf(section,guide,reduced,request){
     })
     for(const [i,el] of buttons.entries())el.tabIndex=i===focus?0:-1
   }
-  function pick(index,manual=true){
+  function pick(index,manual=true,gradeFilter){
+    if(guide){
+      description.textContent=gradeFilter&&gradeFilter!==11&&gradeFilter!==12
+        ?'For Class '+gradeFilter+' guides, call us with your subject and medium. The featured Scholar covers are for Classes 11 and 12.'
+        :overview
+    }
     const distance=wrap(index-selected+total/2,total)-total/2
     selected=wrap(index,total)
     goal+=distance

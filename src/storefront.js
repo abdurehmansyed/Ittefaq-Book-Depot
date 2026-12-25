@@ -52,7 +52,7 @@ export function discovery(rail,library){
   const catalog=[
     ['books','School books','textbooks class english school list punjab'],
     ['model-papers','Model papers','scholar model papers past papers solved exams punjab board practice physics english chemistry biology'],
-    ['helping-books','Helping books','class college guides guides scholar punjab 2026 chemistry physics mathematics maths biology notes'],
+    ['helping-books','Helping books','class college guides scholar punjab 2026 chemistry physics mathematics maths biology notes'],
     ['university','University & BS books','bachelor semester higher education course degree'],
     ['registers','Registers & copies','registers ittefaq copies school copy eagle'],
     ['notebooks','Ittefaq notebooks','notes copies writing journals'],
@@ -87,7 +87,7 @@ export function discovery(rail,library){
     row.addEventListener('click',()=>{
       const {grade,subject}=parse()
       if(id==='model-papers')rail.pick(grade>=4&&grade<=12?grade-4:7)
-      if(id==='helping-books')library.pick((grade===12?4:0)+subject)
+      if(id==='helping-books')library.pick((grade===12?4:0)+subject,true,grade)
       if(id==='uniforms'){
         const query=input.value.toLowerCase()
         const idx=/iqbal|ips|checked/.test(query)?1:/ghss|government|solid/.test(query)?2:0
@@ -98,8 +98,8 @@ export function discovery(rail,library){
   })
   function parse(){
     const query=input.value.trim().toLowerCase().replace(/(\d+)(?:st|nd|rd|th)\b/g,'$1')
-    const grade=Number(query.match(/\d+/)?.[0])
-    const words=query.replace(/\b(class|grade)\s*/g,'').replace(/[0-9]/g,'').split(/[\s\-]+/).filter(Boolean)
+    const grade=Number(query.match(/(?:^|\D)(\d{1,2})(?!\d)/)?.[1])
+    const words=query.replace(/\b(class|grade)\s*/g,'').replace(/\b\d{1,2}\b/g,'').split(/[\s\-]+/).filter(Boolean)
     const subject=/phys/.test(query)?1:/math/.test(query)?2:/bio/.test(query)?3:0
     return {grade,subject,words}
   }

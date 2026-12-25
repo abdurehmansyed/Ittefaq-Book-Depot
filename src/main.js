@@ -6,7 +6,8 @@ const all=s=>Array.from(document.querySelectorAll(s))
 const scenes=all('.scene')
 const count=scenes.length, end=count-1
 const root=document.documentElement, body=document.body
-const stage=get('#stage'),header=get('header'),nav=get('nav')
+const stage=get('#stage'),viewport=get('.viewport'),header=get('header'),nav=get('nav')
+const heroText=[get('.hero-copy'),get('.note')]
 const mark=get('.wordmark'), tag=get('.tag'), poster=get('.poster')
 const toggle=get('.menu'),dropdowns=all('.dropdown button')
 const rail=get('#rail'),clothes=all('.clothes > *'),choices=all('.choices button'),looks=all('.looks > *')
@@ -23,6 +24,7 @@ let scene=-1,position=0,goal=0,drag=0,navigating=null
 let view,paused=false,frame=0,time=0,last=0,prevRender=-100
 let x=0,y=0,mouseX=0,mouseY=0
 let showMap=false
+let restingAt=0,inTouch=false
 tag.addEventListener('click',()=>{
   showMap=!showMap
   tag.setAttribute('aria-pressed',String(showMap))
@@ -30,7 +32,7 @@ tag.addEventListener('click',()=>{
   request()
 })
 const layers=scenes.map(el=>({
-  el,copy:el.querySelector('.story'),art:el.querySelector('.product')
+  el,copy:el.querySelector('.story'),art:el.querySelector('.product'),visible:null
 }))
 const colors=[[246,246,244],[225,226,228],[235,232,224],[213,224,237],[229,233,239],[25,25,28],[36,36,41],[14,14,16],[23,22,25],[20,32,54],[214,224,236],[223,229,235],[179,200,228],[41,9,16],[7,43,39],[116,11,22],[222,22,32]]
 const canvas=get('#webgl')
@@ -106,7 +108,9 @@ function measure(){
   h=stage.clientHeight
   portrait=w<=h
   foot=get('footer').offsetHeight
-  dist=(get('main').offsetHeight-h)/(count-1)
+  // Use the small viewport for the scroll step. Browser bars may change the
+  // visible height on every swipe without changing this measurement.
+  dist=h
   // Fit the word to both edges with the real ink bounds including Q's tail.
   const ctx=document.createElement('canvas').getContext('2d')
   const css=getComputedStyle(mark)
@@ -126,7 +130,12 @@ function measure(){
   base=tag.offsetTop
   fitCovers()
   view?.resize(w,h)
-  if(oldDist && Math.abs(dist-oldDist)>h*.08)window.scrollTo(0,Math.round(position)*dist)
+  if(oldDist&&oldDist!==dist){
+    const p=navigating?.to??(reduced.matches?Math.round(position):position)
+    navigating=null
+    window.scrollTo(0,p*dist)
+    if(reduced.matches)position=goal=p
+  }
   read()
   request()
 }
@@ -138,7 +147,7 @@ function render(p,dt=0){
   const shelves=ease((p-papers+.97)/.84)*ease((helping+.97-p)/.84)
   const a=Math.floor(p),b=Math.min(end,a+1),f=ease(p-a)
   const color=colors[a].map((c,i)=>Math.round(lerp(c,colors[b][i],f)))
-  stage.style.backgroundColor='rgb('+color.join(',')+')'
+  viewport.style.backgroundColor='rgb('+color.join(',')+')'
   body.classList.toggle('dark',(studioP>2.5&&studioP<7.5)||studioP>10.49)
   body.classList.toggle('red',studioP>12.63)
   activate(Math.round(p))
@@ -155,16 +164,19 @@ function render(p,dt=0){
     const {el,art,copy}=layers[i]
     const delta=p-i,d=Math.abs(delta)
     const visible=d<(art?1.46:1)
-    el.style.visibility=visible?'visible':'hidden'
+    if(visible!==layers[i].visible){
+      el.style.visibility=visible?'visible':'hidden'
+      layers[i].visible=visible
+    }
     if(!visible)continue
     if(i===0){
       el.style.opacity=1-ease((p-.06)/.58)
       mark.style.transform='translateY('+(-leaving*70)+'vh) scale('+markX+','+markY+')'
-      for(const text of [get('.hero-copy'),get('.note')])text.style.translate='0 '+(-leaving*64)+'vh'
+      for(const text of heroText)text.style.translate='0 '+(-leaving*h*.64)+'px'
       if(!view)poster.style.transform='translateY('+(-leaving*26)+'%) rotate('+(leaving*42)+'deg) scale('+(1+leaving*.6)+')'
     }else{
       copy.style.opacity=1-ease((d-.08)/.45)
-      copy.style.translate='0 '+(-delta*(portrait?16:32))+'vh'
+      copy.style.translate='0 '+(-delta*(portrait?.16:.32)*h)+'px'
       if(art){
         const turn=ease((d-.04)/1.18)
         const side=delta>0?-1:1
@@ -214,12 +226,15 @@ function wardrobe(p){
   })
 }
 
-function navigate(to,historyMode=true){
+function navigate(to,historyMode=true,settling=false){
   if(to<0||to>=count)return
-  close()
+  if(!settling)close()
   if(historyMode&&location.hash!==id(to))history.pushState(null,'',id(to))
   clearTimeout(drag)
-  navigating={to,from:scrollY,start:performance.now(),duration:reduced.matches?0:650+Math.abs(to-position)*150}
+  const distance=Math.abs(to-position)
+  const duration=settling?165+distance*235:510+Math.min(10,distance)*130
+  navigating={to,from:position,scrollStart:scrollY,start:performance.now(),duration:reduced.matches?0:duration}
+  restingAt=to
   request()
 }
 
@@ -260,33 +275,52 @@ window.addEventListener('pointermove',e=>{
 })
 document.addEventListener('pointerleave',()=>{mouseX=mouseY=0})
 function interrupt(){
+  clearTimeout(drag)
   if(navigating){navigating=null;read()}
 }
 let swipe
 window.addEventListener('wheel',interrupt,{passive:true})
 window.addEventListener('touchstart',e=>{
+  inTouch=true
   interrupt()
   swipe=e.touches.length===1&&!e.target.closest('.bookshelf,dialog,nav')?e.touches[0]:null
 },{passive:true})
 window.addEventListener('touchend',e=>{
+  inTouch=e.touches.length>0
+  if(!inTouch&&!navigating)read()
   if(!swipe)return
   const dx=swipe.clientX-e.changedTouches[0].clientX,dy=swipe.clientY-e.changedTouches[0].clientY
   if(Math.abs(dx)>68&&Math.abs(dx)>Math.abs(dy)*1.8)navigate(scene+Math.sign(dx))
   swipe=null
 },{passive:true})
+window.addEventListener('touchcancel',()=>{
+  inTouch=false
+  swipe=null
+  read()
+},{passive:true})
 
 // Keep scrolling native. The eased resting interval holds a chapter in view
 // while the visitor reads. A pause inside a transition settles the artwork.
 function read(){
-  if(document.querySelector('dialog[open]'))return
+  if(navigating||document.querySelector('dialog[open]'))return
   const raw=clamp(scrollY/(dist*end))*end
   const floor=Math.floor(raw)
   const local=raw-floor
-  if(navigating){goal=raw;return}
-  goal=floor+ease((local-.145)/.71)
+  goal=floor+ease((local-.09)/.82)
   if(reduced.matches)goal=Math.round(raw)
   clearTimeout(drag)
-  if(goal%1!==0)drag=setTimeout(()=>{goal=Math.round(raw);request()},230)
+  if(Math.abs(raw-Math.round(raw))<.002)restingAt=Math.round(raw)
+  else if(!inTouch&&!reduced.matches){
+    // Settle the native position as well as the picture. That way a second
+    // wheel gesture always starts from the same place the visitor sees.
+    drag=setTimeout(()=>{
+      if(inTouch||navigating||document.querySelector('dialog[open]'))return
+      const travel=raw-restingAt
+      let to=Math.round(raw)
+      if(Math.abs(travel)>.24&&Math.abs(travel)<.5)to=restingAt+Math.sign(travel)
+      if(Math.abs(to-raw)>.09)navigate(to,false,true)
+    },180)
+  }
   request()
 }
 window.addEventListener('scroll',read,{passive:true})
@@ -303,8 +337,8 @@ function loop(now){
   if(navigating){
     const n=navigating
     const f=n.duration?clamp((now-n.start)/n.duration):1
-    window.scrollTo(0,lerp(n.from,n.to*dist,ease(f)))
-    goal=lerp(n.from/dist,n.to,ease(f))
+    window.scrollTo(0,lerp(n.scrollStart,n.to*dist,ease(f)))
+    goal=lerp(n.from,n.to,ease(f))
     if(f===1){navigating=null;syncVideos()}
   }
   goal=Math.max(0,Math.min(end,goal))
@@ -312,7 +346,7 @@ function loop(now){
   if(Math.abs(goal-position)<.00065)position=goal
   x=still?0:lerp(x,mouseX,1-Math.exp(-dt*4))
   y=still?0:lerp(y,mouseY,1-Math.exp(-dt*4))
-  if(position!==goal||still||now-prevRender>24){
+  if(position!==goal||still||now-prevRender>=15){
     render(position,Math.min(.12,(now-prevRender)/1000))
     prevRender=now
   }
@@ -330,6 +364,7 @@ function boot(){
   const initial=lookup(location.hash)
   if(initial>=0)window.scrollTo(0,dist*initial)
   position=goal=clamp(scrollY/(dist*end))*end
+  restingAt=Math.round(position)
   requestAnimationFrame(()=>{
     render(position)
     if(view)root.classList.add('enhanced')
@@ -342,7 +377,11 @@ function boot(){
       read()
     }
   })
-  window.addEventListener('resize',measure)
+  if('ResizeObserver' in window){
+    new ResizeObserver(()=>{
+      if(w!==stage.clientWidth||h!==stage.clientHeight)measure()
+    }).observe(stage)
+  }else window.addEventListener('resize',measure)
   reduced.addEventListener('change',()=>{syncVideos();request()})
   document.addEventListener('visibilitychange',()=>{
     paused=document.hidden

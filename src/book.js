@@ -124,13 +124,18 @@ export function makeBook() {
   const ribbon=add(book,ribbonGeometry,standard({side:T.DoubleSide,color:0xee0a17,roughness:.49}))
   ribbon.frustumCulled=false
 
+  const bends=Array.from({length:37},(_,i)=>{
+    const u=(i-.5)/36
+    return .58-u*1.85+.36*sin(u*5.1)
+  })
+  const lifts=[.002,.018,.032,.065,.105,.155,.201,.27,.4,.67]
   function update(t,p) {
     const turning=smooth(p,.02,.93)
     const splay=.179-.16*turning+.023*sin(t*1.25)
     for(const {bank,side} of banks)bank.rotation.y=-side*splay
     for(const {g,j,side} of leaves){
       const pos=g.attributes.position
-      const lift=[.002,.018,.032,.065,.105,.155,.201,.27,.4,.67][j]
+      const lift=lifts[j]
       const wave=(cos(t*1.64+j*.47+side*1.18)*.5+.5)*.122
       const flutter=j>7?wave*(j-7):0
       const scrollTurn=j<7?0:smooth(p,.12+.11*(9-j),.69+.11*(9-j))
@@ -140,17 +145,17 @@ export function makeBook() {
       const flip=j===9?scrollTurn+(1-scrollTurn)*idleTurn:scrollTurn
       const base=splay+lift+flutter+((side>0 && j>=7)?(PI-2*(lift+splay+flutter))*flip:0)
       const curvature=.15+lift*.48+.36*sin(flip*PI)
+      const curl=lift*(sin(t*1.21+j)*.3+sin(flip*PI)*.79)
+      const step=(pageW-.02*j/10)/36
       // Integrate tangent angles along the page so it curves without stretching.
       for(let row=0;row<=4;row++){
         let x=0,z=.414+j*.012
         const v=row/4
         for(let i=0;i<=36;i++){
-          const u=(i-.5)/36
-          const a=base+curvature*(.58-u*1.85+.36*sin(u*5.1))+
-            (v-.5)*lift*(sin(t*1.21+j)*.3+sin(flip*PI)*.79)
+          const a=base+curvature*bends[i]+(v-.5)*curl
           if(i){
-            x+=side*cos(a)*(pageW-.02*j/10)/36
-            z+=sin(a)*(pageW-.02*j/10)/36
+            x+=side*cos(a)*step
+            z+=sin(a)*step
           }
           pos.setXYZ(row*37+(side>0?i:36-i),x,(.5-v)*pageH,z)
         }

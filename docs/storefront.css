@@ -15,6 +15,7 @@
 .note a:hover{text-decoration:underline;text-underline-offset:4px}
 .note p{margin-top:.82em;padding-top:.82em;line-height:1.34}
 .note p .icon{transform:rotate(-45deg);vertical-align:-.13em;width:1em;height:1em;margin-left:.2em}
+.note p a{text-wrap:balance}
 .open-link{display:block}
 .today{display:flex;align-items:center;gap:.65em 1em;flex-wrap:wrap;margin-bottom:1.05em;font-size:clamp(.92rem,1.16vw,1.4rem);font-weight:520}
 .today .trading{color:#161619;background:#fff;border-radius:3em;padding:.6em 1em;gap:.56em;font-size:.94em}
@@ -159,6 +160,67 @@ dialog h2{font-size:clamp(1.7rem,3.3vw,3.1rem);letter-spacing:-.045em}
   .years button{padding:.78em 1.38em}
   .book-caption{min-width:11.3em;font-size:clamp(.96rem,4.1vw,1.24rem)}
 }
+/* Keep the stage still while a phone browser hides its toolbar. */
+@supports(height:100svh){
+  .animated main{height:calc((var(--scenes) - 1)*100svh + 100dvh)}
+  .animated #stage{height:100svh;margin-block:auto}
+}
+.animated .viewport{isolation:isolate}
+body{overscroll-behavior-y:none}
+.scene[inert]{pointer-events:none}
+.animated .scene[aria-hidden=true] .product{will-change:auto}
+@media(pointer:coarse){
+  .button:hover,.direction:hover,.grades button:hover,.years button:hover{transform:none}
+  .next,.call,.social{min-height:42px}
+  .volume:hover .face{filter:none}
+  .book-caption{touch-action:manipulation}
+}
+@media(max-aspect-ratio:1/1){
+  .chapter:not(#uniforms) .product{top:33%;width:min(65vw,32vh)}
+  #caps .product{top:34%;width:min(66vw,37vh)}
+  #sports .product,#shuttles .product{width:min(59vw,30vh)}
+  .note p .icon{display:none}
+  .story p{max-width:34em}
+  #visit .tag{top:32%}
+  .label{letter-spacing:.035em}
+}
+@media(max-aspect-ratio:1/1) and (max-height:740px){
+  .chapter:not(#uniforms) .product{top:33%;width:min(58vw,28vh)}
+  #uniforms .product{top:28%}
+  #visit .tag{top:30%}
+}
+@media(max-aspect-ratio:1/1) and (max-height:610px){
+  .chapter:not(#uniforms) .product{top:31%;width:min(54vw,25vh)}
+  #visit .tag{top:28%}
+}
+@media(max-width:600px){
+  header{padding-top:env(safe-area-inset-top,0)}
+  footer{padding-bottom:env(safe-area-inset-bottom,0)}
+  :root{--foot:calc(54px + env(safe-area-inset-bottom,0px));--top:calc(68px + env(safe-area-inset-top,0px))}
+  .grades{gap:0;width:96%;margin-inline:auto;justify-content:space-evenly}
+  .grades button{min-height:33px}
+  .grades button:after{content:'';position:absolute;inset:-4px -1px}
+  .grades button{position:relative}
+}
+@media(max-height:500px) and (min-aspect-ratio:1/1){
+  header,footer{left:max(var(--pad),env(safe-area-inset-left));right:max(var(--pad),env(safe-area-inset-right))}
+  .rail-page .story{top:66%}
+  .rail-page .story h2{font-size:7.3vh}
+}
+@media(min-aspect-ratio:1/1) and (max-width:1100px){
+  .note{width:17vw}
+  .note p{font-size:clamp(.79rem,1.46vw,.95rem)}
+  .note .trading b{font-size:clamp(1.15rem,2.7vw,1.64rem)}
+  .note .trading>span{font-size:clamp(.71rem,1.33vw,.92rem)}
+  .note strong{font-size:clamp(.62rem,1.03vw,.71rem)}
+}
+@media(max-aspect-ratio:1/1) and (min-height:741px){
+  #helping-books .story .button{display:flex;font-size:.91rem;padding:.9em 1.3em;margin-top:1em}
+  #helping-books .story p{max-width:29em}
+}
+@media(max-aspect-ratio:1/1) and (max-height:805px) and (max-width:362px){
+  #helping-books .story .button{display:none}
+}
 @media(max-width:600px){
   .find-store{width:38px;justify-content:center;margin-left:-5px}
   .find-store .icon{width:22px;height:22px}
@@ -220,7 +282,7 @@ dialog h2{font-size:clamp(1.7rem,3.3vw,3.1rem);letter-spacing:-.045em}
   .shelf-bottom p{font-size:.86rem}
   .grades button,.direction{width:32px}
   .book-caption{min-height:32px}
-  .note{width:22vw;top:33%}
+  .note{width:17.5vw;top:33%}
   .note .trading b{font-size:1.55rem}
   .note .trading>span{font-size:.85rem}
   #visit .story .button{margin-top:.66em}
@@ -246,7 +308,7 @@ dialog h2{font-size:clamp(1.7rem,3.3vw,3.1rem);letter-spacing:-.045em}
   .book-caption{font-size:.9rem}
   .note .trading b{font-size:1.27rem}
   .hero-copy{top:37.5%}
-  .note{width:18.5vw}
+  .note{width:17.5vw}
   .note .trading>span{font-size:.78rem}
 }
 @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}

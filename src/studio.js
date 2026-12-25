@@ -7,7 +7,7 @@ const lerp=T.MathUtils.lerp
 const ease=T.MathUtils.smoothstep
 const v=(x,y,z)=>new T.Vector3(x,y,z)
 const start=v(1,0,0)
-function lights(scene,renderer) {
+function lights(scene,renderer,compact) {
   // An HDR light tent, with narrow strips reflected in the polished wire.
   const w=512,h=256
   const data=new Float32Array(w*h*4)
@@ -34,7 +34,8 @@ function lights(scene,renderer) {
   const key=new T.DirectionalLight(0xfffaf4,1.61)
   key.position.set(-6,8,5)
   key.castShadow=true
-  key.shadow.mapSize.set(1024,1024)
+  const size=compact?512:1024
+  key.shadow.mapSize.set(size,size)
   Object.assign(key.shadow.camera,{top:5,bottom:-5,left:-5,right:5,near:.2,far:30})
   key.shadow.normalBias=.014
   key.shadow.bias=-.00032
@@ -47,7 +48,7 @@ function lights(scene,renderer) {
 }
 
 // A single bent wire sweeps two nested loops. All links share one instanced mesh.
-function makeClips(scene) {
+function makeClips(scene,compact) {
   const points=[v(.21,.196,0)]
   function arc(x,y,r,a,b,z){
     for(let i=0;i<=16;i++){
@@ -59,7 +60,7 @@ function makeClips(scene) {
   arc(.39,-.024,.172,-PI/2,PI/2,.001)
   arc(-.285,.032,.116,PI/2,PI*1.5,.012)
   points.push(v(.249,-.084,.024))
-  const tube=new T.TubeGeometry(new T.CatmullRomCurve3(points),92,.042,10,false)
+  const tube=new T.TubeGeometry(new T.CatmullRomCurve3(points),compact?62:92,.042,compact?7:10,false)
   const material=new T.MeshStandardMaterial({color:0xe3e3e5,metalness:1,roughness:.107,envMapIntensity:1.7})
   const chain=new T.InstancedMesh(tube,material,168)
   chain.frustumCulled=false
@@ -106,11 +107,12 @@ export function studio(canvas){
   camera.position.z=20
   const H=40*Math.tan(16*PI/180)
   let W,scale,mobile,w,h
-  lights(scene,renderer)
+  const compact=matchMedia('(pointer:coarse),(max-width:820px)').matches
+  lights(scene,renderer,compact)
   const {book,update}=makeBook()
   book.traverse(m=>{m.castShadow=true;m.receiveShadow=true})
   const pencils=[pencil(),pencil(false)]
-  const chain=makeClips(scene)
+  const chain=makeClips(scene,compact)
   const rack=makeRack(scene)
   scene.add(book,...pencils)
 
@@ -122,7 +124,7 @@ export function studio(canvas){
     scale=mobile?min(W/7.8,H/12):min(W/12.3,H/8.65)
     camera.aspect=w/h
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(min(devicePixelRatio,mobile?1.75:1.45,Math.sqrt(2800000/w/h)))
+    renderer.setPixelRatio(min(devicePixelRatio,compact?1.55:1.45,Math.sqrt((compact?1280000:2600000)/w/h)))
     renderer.setSize(w,h,false)
   }
   // Points are in fractions of the screen, with depth in book-space units.
@@ -132,11 +134,14 @@ export function studio(canvas){
   }
 
   function draw(p,t,lookX,lookY,tag,shelves) {
+    const hidden=shelves>.985
+    if(canvas.hidden!==hidden)canvas.hidden=hidden
+    if(hidden)return
     rack(p,t,W,H,mobile,lookX,lookY)
     const study=1-ease(Math.abs(p-2),.04,.77)
     const open=ease(p,0,.85)
     const gone=ease(p,.49,1.05)
-    book.visible=p<1.05||study>0
+    book.visible=p<.98||study>0
     if(book.visible){
       const pulse=sin(t*1.3)
       book.scale.setScalar(scale*(.962+.3*open)*(1-.81*gone))
@@ -150,7 +155,7 @@ export function studio(canvas){
       if(study>0){
         const size=mobile?min(W/7.8,H/15.5):min(W/14.9,H/9.7)
         book.scale.setScalar(study*size)
-        book.position.copy(pos(mobile?0:.215,(mobile?.204:0)+pulse*.022+(2-p)*.54,.5))
+        book.position.copy(pos(mobile?0:.215,(mobile?.16:0)+pulse*.022+(2-p)*.54,.5))
         book.rotation.set(-.88+.095*sin(t*1.04)+lookY*.12,.47*sin(.7*t)+.12*lookX+(2-p)*2.7,-.13+.095*sin(.89*t))
       }
       update(t,study>0?0:p)
@@ -162,7 +167,7 @@ export function studio(canvas){
       const stationery=max(0,1-ease(Math.abs(p-5),.04,.93))
       pen.visible=p<.99||stationery>0
       if(!pen.visible)continue
-      const x=i?(mobile?-.324:-.186):(mobile?.362:.213)
+      const x=i?(mobile?-.324:-.186):(mobile?.362:w<=1100?.19:.213)
       const y=i?(mobile?-.013:.207):(mobile?.111:.239)
       const turns=i===0?1:-1
       const y1=mobile?.22:-.075
@@ -204,8 +209,6 @@ export function studio(canvas){
     const hide=max(shelves,1-ease(Math.abs(p-8.5),.55,1.31))
     for(const node of nodes)node.y+=hide*H*1.34
     chain(nodes,unit,t,p)
-    canvas.style.visibility=shelves>.985?'hidden':''
-    if(shelves>.985)return
     renderer.shadowMap.autoUpdate=book.visible
     renderer.render(scene,camera)
   }
