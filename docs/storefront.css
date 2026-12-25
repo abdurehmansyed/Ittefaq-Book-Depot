@@ -1,4 +1,11 @@
 /* The shop sign and the store directory */
+@media(min-width:1191px) and (max-width:1279px){
+  header .networks{gap:5px}
+}
+@media(max-width:349px){
+  header .networks{gap:0}
+  header .networks .map{margin-inline:2px}
+}
 .trading{display:inline-grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.6em;--lit:#0a8a54;line-height:1.12}
 .trading[data-open=false]{--lit:#da3334}
 .trading i{width:.69em;aspect-ratio:1;background:var(--lit);border-radius:50%;position:relative}
