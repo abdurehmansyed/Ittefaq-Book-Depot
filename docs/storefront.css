@@ -166,6 +166,17 @@ dialog h2{font-size:clamp(1.7rem,3.3vw,3.1rem);letter-spacing:-.045em}
   .animated #stage{height:100svh;margin-block:auto}
 }
 .animated .viewport{isolation:isolate}
+.paint{position:absolute;inset:0;pointer-events:none;will-change:opacity}
+.animated .scene[aria-hidden=false] .story{will-change:transform,opacity}
+.animated .collection[aria-hidden=false] .volume{will-change:transform}
+.animated .collection[aria-hidden=false] .volume .face img{backface-visibility:hidden}
+.animated .scene[aria-hidden=true] *{animation-play-state:paused!important}
+.animated .scene[aria-hidden=true] .product{pointer-events:none}
+@supports not (height:100svh){
+  .animated main{height:calc(var(--scenes)*100vh)}
+  .animated .viewport{height:100vh}
+}
+.animated .scene[aria-hidden=true] .story{pointer-events:none}
 body{overscroll-behavior-y:none}
 .scene[inert]{pointer-events:none}
 .animated .scene[aria-hidden=true] .product{will-change:auto}

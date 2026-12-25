@@ -127,7 +127,7 @@ export function createShelf(section,guide,reduced,request){
   area.onpointerdown=e=>{
     if(e.button!==0||!e.isPrimary)return
     moved=false
-    drag={x:e.clientX,y:e.clientY,id:e.pointerId}
+    drag={x:e.clientX,y:e.clientY,id:e.pointerId,width:Math.max(105,books[selected].offsetWidth*.89)}
   }
   area.onpointermove=e=>{
     if(!drag||drag.id!==e.pointerId)return
@@ -135,7 +135,7 @@ export function createShelf(section,guide,reduced,request){
     if(!moved&&(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-drag.y)))return
     if(!moved)area.setPointerCapture(drag.id)
     moved=true
-    drag.offset=dx/Math.max(105,books[selected].offsetWidth*.89)
+    drag.offset=dx/drag.width
     if(!reduced.matches)progress=goal+drag.offset
     request()
   }
@@ -184,7 +184,8 @@ export function createShelf(section,guide,reduced,request){
       const tilt=guide?offset*9+wave*1.3:0
       book.style.zIndex=50-Math.round(distance*10)
       book.style.opacity=1-smooth((distance-(guide?1.14:3.78))/(guide?.82:.49))
-      book.style.setProperty('--glow',((wave+x)*18+52)+'%')
+      // Keep the laminated highlight on the image layer while rotating it.
+      // Repainting a gradient on each cover per frame stalls lower-end phones.
       book.style.transform='translateX(-50%) translate3d('+shift+'%,'+lift+'%,0) perspective(1100px) rotateZ('+tilt+'deg) rotateY('+(yaw+leaving*side*53)+'deg) rotateX('+(focus*y*4-3+leaving*34)+'deg) scale('+scale+')'
     }
   }

@@ -69,7 +69,7 @@ function makeClips(scene,compact) {
   const dark=new T.Color(0x3e4047),silver=new T.Color(0xf4f5ff),red=new T.Color(0xff0e18)
   const curve=new T.CatmullRomCurve3()
   curve.arcLengthDivisions=120
-  const a=v(),b=v(),dir=v()
+  const a=v(),b=v(),dir=v(),base=new T.Color()
   function draw(nodes,scale,t,p) {
     curve.points=nodes
     curve.updateArcLengths()
@@ -77,12 +77,11 @@ function makeClips(scene,compact) {
     const count=min(168,max(1,Math.ceil(length/scale/1.005)))
     chain.count=count
     const chrome=ease(p,.8,1.94)
-    const base=dark.clone().lerp(silver,chrome)
+    base.copy(dark).lerp(silver,chrome)
     const flow=(p*3+sin(t*.58)*.07)
-    let prev=1
+    curve.getPointAt(1,a)
     for(let i=0;i<count;i++){
       const next=max(0,1-(i+1)*scale*1.005/length)
-      curve.getPointAt(prev,a)
       curve.getPointAt(next,b)
       dir.subVectors(b,a)
       const size=scale
@@ -93,7 +92,7 @@ function makeClips(scene,compact) {
       clip.updateMatrix()
       chain.setMatrixAt(i,clip.matrix)
       chain.setColorAt(i,(i+3)%12===0 && p<13.35?red:base)
-      prev=next
+      a.copy(b)
     }
     chain.instanceMatrix.needsUpdate=true
     chain.instanceColor.needsUpdate=true
@@ -117,6 +116,7 @@ export function studio(canvas){
   scene.add(book,...pencils)
 
   function resize(width,height) {
+    if(w===width&&h===height)return
     w=width
     h=height
     W=H*width/height
@@ -124,8 +124,8 @@ export function studio(canvas){
     scale=mobile?min(W/7.8,H/12):min(W/12.3,H/8.65)
     camera.aspect=w/h
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(min(devicePixelRatio,compact?1.55:1.45,Math.sqrt((compact?1280000:2600000)/w/h)))
-    renderer.setSize(w,h,false)
+    const ratio=min(devicePixelRatio,compact?1.55:1.45,Math.sqrt((compact?1280000:2600000)/w/h))
+    renderer.setDrawingBufferSize(w,h,ratio)
   }
   // Points are in fractions of the screen, with depth in book-space units.
   function pos(x,y,depth) {

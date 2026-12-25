@@ -7,6 +7,10 @@ const scenes=all('.scene')
 const count=scenes.length, end=count-1
 const root=document.documentElement, body=document.body
 const stage=get('#stage'),viewport=get('.viewport'),header=get('header'),nav=get('nav')
+const paint=document.createElement('div')
+paint.className='paint'
+paint.setAttribute('aria-hidden','true')
+viewport.prepend(paint)
 const heroText=[get('.hero-copy'),get('.note')]
 const mark=get('.wordmark'), tag=get('.tag'), poster=get('.poster')
 const toggle=get('.menu'),dropdowns=all('.dropdown button')
@@ -21,10 +25,12 @@ const id=n=>'#'+scenes[n].id
 const lookup=hash=>scenes.findIndex(s=>s.id===hash.slice(1))
 let w,h,portrait,dist,base,markX,markY,tagHeight,foot
 let scene=-1,position=0,goal=0,drag=0,navigating=null
-let view,paused=false,frame=0,time=0,last=0,prevRender=-100
+let view,paused=false,frame=0,time=0,last=0,velocity=0
+let backdrop=-1,previousPosition=-1
 let x=0,y=0,mouseX=0,mouseY=0
 let showMap=false
 let restingAt=0,inTouch=false
+let graphicsLost=false
 tag.addEventListener('click',()=>{
   showMap=!showMap
   tag.setAttribute('aria-pressed',String(showMap))
@@ -35,7 +41,11 @@ const layers=scenes.map(el=>({
   el,copy:el.querySelector('.story'),art:el.querySelector('.product'),visible:null
 }))
 const colors=[[246,246,244],[225,226,228],[235,232,224],[213,224,237],[229,233,239],[25,25,28],[36,36,41],[14,14,16],[23,22,25],[20,32,54],[214,224,236],[223,229,235],[179,200,228],[41,9,16],[7,43,39],[116,11,22],[222,22,32]]
-const canvas=get('#webgl')
+const fills=colors.map(color=>'rgb('+color.join(',')+')')
+const canvas=get('#webgl'),videos=all('video')
+const navItems=all('nav a,nav button')
+const links=scenes.map(el=>get('nav a[href="#'+el.id+'"]'))
+const footerCall=get('footer>.call')
 const papers=lookup('#model-papers'),helping=lookup('#helping-books'),uniforms=lookup('#uniforms')
 const paperShelf=createShelf(scenes[papers],false,reduced,request)
 const guideShelf=createShelf(scenes[helping],true,reduced,request)
@@ -84,25 +94,28 @@ document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target)&&!toggle.
 header.addEventListener('focusout',e=>{if(e.relatedTarget&&!header.contains(e.relatedTarget))close()})
 function activate(index){
   if(index===scene)return
+  const previous=scene
   scene=index
   if(index===uniforms&&changeAt!==Infinity)changeAt=time+4.8
   syncVideos()
   scenes.forEach((el,i)=>{
+    if(previous!==-1&&i!==previous&&i!==scene)return
     el.inert=i!==scene
     el.setAttribute('aria-hidden',i!==scene)
   })
-  all('nav a,nav button').forEach(a=>a.removeAttribute('aria-current'))
-  get('nav a[href="'+id(index)+'"]').setAttribute('aria-current','page')
-  const menu=get('nav a[href="'+id(index)+'"]').closest('.dropdown')
+  navItems.forEach(a=>a.removeAttribute('aria-current'))
+  links[index].setAttribute('aria-current','page')
+  const menu=links[index].closest('.dropdown')
   if(menu)menu.querySelector('button').setAttribute('aria-current','page')
   next.href=scene===end?'#home':id(index+1)
   next.querySelector('span').textContent=scene===end?'Back to top':scene?'Keep scrolling':'Scroll to explore'
   next.classList.toggle('first',scene===end)
   next.setAttribute('aria-label',scene===end?'Back to top':'Continue to '+scenes[index+1].id)
-  get('footer>.call').style.visibility=scene===end?'hidden':''
+  footerCall.style.visibility=scene===end?'hidden':''
 }
 
 function measure(){
+  previousPosition=-1
   const oldDist=dist
   w=stage.clientWidth
   h=stage.clientHeight
@@ -121,8 +134,9 @@ function measure(){
   markX=(w-2*pad)/(width.actualBoundingBoxLeft+width.actualBoundingBoxRight)
   markY=Math.min(markX*1.027,h*.291/(width.actualBoundingBoxAscent+width.actualBoundingBoxDescent))
   const desiredBase=foot+h*.017
-  const box=(width.fontBoundingBoxAscent+width.fontBoundingBoxDescent)
-  const below=width.fontBoundingBoxDescent-(box-parseFloat(css.fontSize))/2
+  const ascent=width.fontBoundingBoxAscent??width.actualBoundingBoxAscent
+  const descent=width.fontBoundingBoxDescent??width.actualBoundingBoxDescent
+  const below=descent-(ascent+descent-parseFloat(css.fontSize))/2
   mark.style.bottom=(desiredBase-markY*(below-width.actualBoundingBoxDescent))+'px'
   mark.style.left=''
   mark.style.marginLeft=(width.actualBoundingBoxLeft*markX)+'px'
@@ -145,12 +159,22 @@ function render(p,dt=0){
   // shelves move past it. The clothing and printing keyframes stay in sync.
   const studioP=p-Math.min(2,Math.max(0,p-(papers-1)))
   const shelves=ease((p-papers+.97)/.84)*ease((helping+.97-p)/.84)
-  const a=Math.floor(p),b=Math.min(end,a+1),f=ease(p-a)
-  const color=colors[a].map((c,i)=>Math.round(lerp(c,colors[b][i],f)))
-  viewport.style.backgroundColor='rgb('+color.join(',')+')'
-  body.classList.toggle('dark',(studioP>2.5&&studioP<7.5)||studioP>10.49)
-  body.classList.toggle('red',studioP>12.63)
-  activate(Math.round(p))
+  const moved=p!==previousPosition
+  if(moved){
+    previousPosition=p
+    const a=Math.floor(p)
+    // Only the opacity changes per frame. The two colour layers can stay
+    // on the compositor instead of repainting the full window on scroll.
+    if(a!==backdrop){
+      viewport.style.backgroundColor=fills[a]
+      paint.style.backgroundColor=fills[Math.min(end,a+1)]
+      backdrop=a
+    }
+    paint.style.opacity=ease(p-a)
+    body.classList.toggle('dark',(studioP>2.5&&studioP<7.5)||studioP>10.49)
+    body.classList.toggle('red',studioP>12.63)
+    activate(Math.round(p))
+  }
   const leaving=ease(p/.85)
   const tagD=end-p
   const tagAngle=showMap?0:(Math.sin(time*1.15)*3.7-6+x*4)
@@ -161,22 +185,26 @@ function render(p,dt=0){
   paperShelf.draw(p-papers,time,x,y,dt)
   guideShelf.draw(p-helping,time,x,y,dt)
   for(let i=0;i<count;i++){
+    if(!moved&&!layers[i].visible)continue
     const {el,art,copy}=layers[i]
     const delta=p-i,d=Math.abs(delta)
-    const visible=d<(art?1.46:1)
+    const visible=d<1
     if(visible!==layers[i].visible){
       el.style.visibility=visible?'visible':'hidden'
       layers[i].visible=visible
     }
     if(!visible)continue
     if(i===0){
+      if(!moved&&view)continue
       el.style.opacity=1-ease((p-.06)/.58)
       mark.style.transform='translateY('+(-leaving*70)+'vh) scale('+markX+','+markY+')'
       for(const text of heroText)text.style.translate='0 '+(-leaving*h*.64)+'px'
       if(!view)poster.style.transform='translateY('+(-leaving*26)+'%) rotate('+(leaving*42)+'deg) scale('+(1+leaving*.6)+')'
     }else{
-      copy.style.opacity=1-ease((d-.08)/.45)
-      copy.style.translate='0 '+(-delta*(portrait?.16:.32)*h)+'px'
+      if(moved){
+        copy.style.opacity=1-ease((d-.10)/.49)
+        copy.style.translate='0 '+(-delta*(portrait?.16:.32)*h)+'px'
+      }
       if(art){
         const turn=ease((d-.04)/1.18)
         const side=delta>0?-1:1
@@ -198,7 +226,7 @@ function render(p,dt=0){
 }
 
 function syncVideos(){
-  for(const video of all('video')){
+  for(const video of videos){
     const play=!paused&&(!navigating||navigating.to===scene)&&video.closest('section')===scenes[scene]&&!reduced.matches
     if(play){video.muted=true;video.play().catch(()=>{})}
     else video.pause()
@@ -206,7 +234,7 @@ function syncVideos(){
 }
 
 function wardrobe(p){
-  if(root.classList.contains("rack-ready"))return
+  if(!graphicsLost&&root.classList.contains("rack-ready"))return
   const d=Math.abs(p-8.5)
   rail.style.visibility=d<1.38?'visible':'hidden'
   if(d>=1.38)return
@@ -232,8 +260,8 @@ function navigate(to,historyMode=true,settling=false){
   if(historyMode&&location.hash!==id(to))history.pushState(null,'',id(to))
   clearTimeout(drag)
   const distance=Math.abs(to-position)
-  const duration=settling?165+distance*235:510+Math.min(10,distance)*130
-  navigating={to,from:position,scrollStart:scrollY,start:performance.now(),duration:reduced.matches?0:duration}
+  const duration=settling?170+distance*255:440+Math.min(10,distance)*142
+  navigating={to,from:settling?goal:position,scrollStart:scrollY,start:performance.now(),duration:reduced.matches?0:duration}
   restingAt=to
   request()
 }
@@ -276,7 +304,11 @@ window.addEventListener('pointermove',e=>{
 document.addEventListener('pointerleave',()=>{mouseX=mouseY=0})
 function interrupt(){
   clearTimeout(drag)
-  if(navigating){navigating=null;read()}
+  if(navigating){
+    navigating=null
+    restingAt=Math.round(position)
+    read()
+  }
 }
 let swipe
 window.addEventListener('wheel',interrupt,{passive:true})
@@ -306,7 +338,9 @@ function read(){
   const raw=clamp(scrollY/(dist*end))*end
   const floor=Math.floor(raw)
   const local=raw-floor
-  goal=floor+ease((local-.09)/.82)
+  // Keep some response at the beginning of a gesture. A long dead zone
+  // followed by fast movement made the scroll feel uneven on wheel mice.
+  goal=floor+lerp(local,ease(local),.46)
   if(reduced.matches)goal=Math.round(raw)
   clearTimeout(drag)
   if(Math.abs(raw-Math.round(raw))<.002)restingAt=Math.round(raw)
@@ -317,9 +351,10 @@ function read(){
       if(inTouch||navigating||document.querySelector('dialog[open]'))return
       const travel=raw-restingAt
       let to=Math.round(raw)
-      if(Math.abs(travel)>.24&&Math.abs(travel)<.5)to=restingAt+Math.sign(travel)
-      if(Math.abs(to-raw)>.09)navigate(to,false,true)
-    },180)
+      const threshold=Math.min(.21,90/dist)
+      if(Math.abs(travel)>=threshold&&Math.abs(travel)<.5)to=restingAt+Math.sign(travel)
+      navigate(to,false,true)
+    },130)
   }
   request()
 }
@@ -330,10 +365,10 @@ function request(){
 }
 function loop(now){
   frame=0
-  const dt=Math.min((now-last)/1000,.1)
+  const step=last?Math.min(.064,Math.max(0,(now-last)/1000)):1/60
   last=now
   const still=reduced.matches
-  if(!still) time+=dt
+  if(!still)time+=step
   if(navigating){
     const n=navigating
     const f=n.duration?clamp((now-n.start)/n.duration):1
@@ -342,14 +377,23 @@ function loop(now){
     if(f===1){navigating=null;syncVideos()}
   }
   goal=Math.max(0,Math.min(end,goal))
-  position=still?goal:lerp(position,goal,1-Math.exp(-dt*14))
-  if(Math.abs(goal-position)<.00065)position=goal
-  x=still?0:lerp(x,mouseX,1-Math.exp(-dt*4))
-  y=still?0:lerp(y,mouseY,1-Math.exp(-dt*4))
-  if(position!==goal||still||now-prevRender>=15){
-    render(position,Math.min(.12,(now-prevRender)/1000))
-    prevRender=now
+  // Exact solution of a critically damped spring for the elapsed frame.
+  // Carry momentum through scroll events, direction changes and settling.
+  const offset=position-goal
+  if(still||Math.abs(offset)<.00006&&Math.abs(velocity)<.003){
+    position=goal
+    velocity=0
+  }else{
+    const rate=inTouch?39:27
+    const decay=Math.exp(-rate*step)
+    const impulse=(velocity+rate*offset)*step
+    velocity=(velocity-rate*impulse)*decay
+    position=Math.max(0,Math.min(end,goal+(offset+impulse)*decay))
   }
+  x=still?0:lerp(x,mouseX,1-Math.exp(-step*5))
+  y=still?0:lerp(y,mouseY,1-Math.exp(-step*5))
+  // Use the browser's native frame cadence, including 90/120/144 Hz panels.
+  render(position,step)
   if(!still||navigating||position!==goal)request()
 }
 function boot(){
@@ -386,9 +430,18 @@ function boot(){
   document.addEventListener('visibilitychange',()=>{
     paused=document.hidden
     syncVideos()
-    if(!paused)request()
+    if(!paused){last=0;request()}
   })
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('enhanced')})
-  canvas.addEventListener('webglcontextrestored',()=>{root.classList.add('enhanced');request()})
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault()
+    graphicsLost=true
+    root.classList.remove('enhanced')
+    request()
+  })
+  canvas.addEventListener('webglcontextrestored',()=>{
+    graphicsLost=false
+    root.classList.add('enhanced')
+    request()
+  })
 }
 boot()
