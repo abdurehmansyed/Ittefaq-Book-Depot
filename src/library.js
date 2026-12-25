@@ -8,8 +8,15 @@ const label=lang=>({bs:'BS books',ur:'Urdu novels',en:'English novels'})[lang]
 // Two faces of each book are visible between the closed and open positions.
 // Their dimensions are shared with the spacing calculation below.
 const width=.642, depth=.154
-function volume(book,featured){
-  const {title,author,spine,color,src,lang}=book
+const catalogue=Array.from(document.querySelectorAll('script[data-list]')).flatMap(el=>
+  JSON.parse(el.textContent).map(([title,author,spine,color,src])=>
+    ({title,author,spine,color,src,lang:el.dataset.list,section:el.parentElement})))
+catalogue.forEach((book,index)=>{
+  book.index=index
+  book.rows=Math.ceil(catalogue.length/8)
+})
+function volume(book){
+  const {title,author,spine,color,lang}=book
   const node=document.createElement('button')
   node.className='binding'
   node.tabIndex=-1
@@ -18,36 +25,58 @@ function volume(book,featured){
   const [r,g,b]=color.slice(1).match(/../g).map(hex=>parseInt(hex,16))
   if(r*.30+g*.59+b*.11>142)node.style.color='#211e22'
   node.innerHTML='<span class="jacket"><img alt="" draggable="false" decoding="async"></span>'+
-   '<span class="binding-edge"><img alt="" draggable="false" decoding="async"><b></b><i>✦</i></span>'
+   '<span class="binding-edge"><em></em><b></b><i>✦</i></span>'
+  const tile=node.querySelector('em')
+  const {index,rows}=book
+  tile.style.backgroundSize='800% '+rows*100+'%'
+  tile.style.backgroundPosition=(index%8)*100/7+'% '+Math.floor(index/8)*100/Math.max(1,rows-1)+'%'
   const name=node.querySelector('b')
   name.textContent=spine||title
   const jacket=node.querySelector('.jacket')
   jacket.dataset.title=lang==='ur'?spine:title
   const cover=jacket.querySelector('img')
-  cover.fetchPriority=featured?'high':'auto'
   cover.onload=()=>jacket.classList.add('loaded')
   if(lang==='ur'){
     name.lang='ur'
     name.dir='rtl'
   }
-  for(const img of node.querySelectorAll('img'))img.src=src
   return node
 }
 
 export function createLibrary(section,reduced,request){
   const get=s=>section.querySelector(s)
   const list=s=>Array.from(section.querySelectorAll(s))
-  const books=list('[data-list]').flatMap(el=>JSON.parse(el.textContent).map(([title,author,spine,color,src])=>
-    ({title,author,spine,color,src,lang:el.dataset.list})))
+  const books=catalogue.filter(book=>book.section===section)
   const flow=get('.book-flow'),showcase=get('.showcase')
   const info=get('.inspect-book'),titleText=info.querySelector('strong'),byline=get('.byline')
   const languages=list('[data-lang]'),layouts=list('[data-flat]'),play=get('.reading')
   const [prev,next]=list('.turn-page')
   let group,items=[],selection,active,dirty=true
-  let height=0,screen=0,flat=0,layout=0,position=0,target=0,idle=0
+  let height=0,screen=0,flat=0,layout=0,position=0,target=0,timer=0
   let drag=null,swiped=false,playing=!reduced.matches,hover=false,lastDelta
   let mounted=false,speed=0
   const cursors=new Map()
+
+  function reset(){
+    clearTimeout(timer)
+    timer=0
+  }
+  const moving=()=>dirty||(!drag&&position!==target)||flat!==layout
+  function held(){
+    return !playing||hover||drag||document.hidden||section.inert||
+      section.querySelector(':focus-visible')||document.querySelector('dialog[open]')
+  }
+  function schedule(){
+    if(timer||held()||moving())return
+    const cover=items[active].cover
+    if(!cover.complete)return
+    timer=setTimeout(()=>{
+      timer=0
+      if(held()||moving())return
+      target++
+      request()
+    },4600)
+  }
 
   function measure(w,h,top,bottom){
     screen=w
@@ -66,6 +95,9 @@ export function createLibrary(section,reduced,request){
   function showTitle(i){
     if(active===i)return
     active=i
+    loadCover(i,true)
+    loadCover(i+1)
+    loadCover(i-1)
     const book=selection[i],urdu=book.lang==='ur'
     titleText.textContent=urdu?book.spine:book.title
     titleText.lang=urdu?'ur':'en'
@@ -83,19 +115,32 @@ export function createLibrary(section,reduced,request){
     play.classList.toggle('stopped',!playing)
     play.title=playing?'Pause automatic browsing':'Start automatic browsing'
     play.setAttribute('aria-label',play.title)
-    idle=0
+    reset()
+    request()
+  }
+  function loadCover(i,urgent=false){
+    const n=wrap(i,items.length)
+    const image=items[n].cover
+    if(urgent)image.fetchPriority='high'
+    if(!image.hasAttribute('src')){
+      if(!urgent)image.fetchPriority='low'
+      image.src=selection[n].src
+    }
   }
   function mount(){
     flow.replaceChildren()
     items=selection.map((book,i)=>{
-      const node=volume(book,i===wrap(target,selection.length))
+      const node=volume(book)
       node.onclick=()=>{
         if(swiped)return
         if(i===active)inspect()
         else move(wrap(i-target+items.length/2,items.length)-items.length/2)
       }
       flow.append(node)
-      return {node,cover:node.querySelector('.jacket img')}
+      const cover=node.querySelector('.jacket img')
+      cover.addEventListener('load',request)
+      cover.addEventListener('error',request)
+      return {node,cover}
     })
     mounted=dirty=true
   }
@@ -107,7 +152,7 @@ export function createLibrary(section,reduced,request){
     selection=books.filter(b=>b.lang===lang)
     for(const button of languages)button.setAttribute('aria-pressed',button.dataset.lang===lang)
     position=target=book?selection.indexOf(book):cursors.get(group)||0
-    idle=0
+    reset()
     active=-1
     dirty=true
     if(changed&&mounted){
@@ -123,6 +168,7 @@ export function createLibrary(section,reduced,request){
   function move(steps){
     setPlaying(false)
     target+=Math.round(steps)
+    if(mounted)loadCover(target,true)
     request()
   }
   function inspect(){
@@ -138,7 +184,7 @@ export function createLibrary(section,reduced,request){
     dialog.querySelector('h2').textContent=book.title
     dialog.querySelector('p').textContent=(group==='ur'?book.spine+' · ':'')+book.author+
       (group==='bs'?'. Bring your course list or call to check the edition for your semester.':'. Call to check which editions are in the shop today.')
-    idle=0
+    reset()
     overlay(dialog)
   }
 
@@ -189,23 +235,14 @@ export function createLibrary(section,reduced,request){
   }
   function draw(delta,dt){
     const d=Math.abs(delta)
-    if(d>=1){
-      idle=0
-      return
-    }
+    if(d>.01&&timer)reset()
+    if(d>=1)return
     if(!mounted)mount()
     if(delta!==lastDelta){
       const exit=smooth((d-.02)/.88)
       showcase.style.transform='translate3d(0,'+(-delta*76)+'%,0) scale('+(1-.24*exit)+')'
       showcase.style.opacity=1-smooth((d-.27)/.46)
       lastDelta=delta
-    }
-    // Give readers the full viewing interval after a slow first download.
-    if(!playing||d>.05||hover||drag||document.readyState!=='complete'||!items[active]?.cover.complete||
-      section.querySelector(':focus-visible')||document.querySelector('dialog[open]'))idle=0
-    else if((idle+=dt)>4.6){
-      target++
-      idle=0
     }
     if(!drag&&position!==target){
       const offset=position-target
@@ -225,13 +262,14 @@ export function createLibrary(section,reduced,request){
       dirty=true
     }
     if(dirty)arrange()
+    if(d<=.01)schedule()
   }
 
   for(const button of languages)button.onclick=()=>choose(button.dataset.lang)
   for(const button of layouts)button.onclick=()=>{
     layout=Number(button.dataset.flat)
     layouts.forEach(b=>b.setAttribute('aria-pressed',b===button))
-    idle=0
+    reset()
     request()
   }
   play.onclick=()=>{
@@ -242,8 +280,9 @@ export function createLibrary(section,reduced,request){
   info.onclick=inspect
   prev.onclick=()=>move(-1)
   next.onclick=()=>move(1)
-  flow.onpointerenter=e=>{hover=e.pointerType==='mouse'}
-  flow.onpointerleave=()=>{hover=false}
+  section.addEventListener('focusout',request)
+  flow.onpointerenter=e=>{hover=e.pointerType==='mouse';if(hover)reset()}
+  flow.onpointerleave=()=>{hover=false;request()}
   flow.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return
     swiped=false
@@ -277,5 +316,5 @@ export function createLibrary(section,reduced,request){
   }
   setPlaying(playing)
   choose(books[0].lang)
-  return {books,measure,pick,draw,advance:move}
+  return {books,measure,pick,draw,advance:move,moving,reset}
 }

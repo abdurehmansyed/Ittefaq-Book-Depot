@@ -47,7 +47,10 @@ function inspect(book,grade,guide){
   const area=dialog.querySelector('.detail-cover')
   area.replaceChildren((photo||book.querySelector('.class-sheet')).cloneNode(true))
   area.style.setProperty('--binding',book.style.getPropertyValue('--binding'))
-  if(photo)area.firstElementChild.removeAttribute('style')
+  if(photo){
+    area.firstElementChild.loading='eager'
+    area.firstElementChild.removeAttribute('style')
+  }
   dialog.querySelector('.label').textContent='Class '+grade+' · Punjab'
   dialog.querySelector('h2').textContent=guide?'Scholar '+subject:photo?subject+' papers':'Model papers'
   dialog.querySelector('p').textContent=guide?

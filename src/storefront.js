@@ -81,7 +81,9 @@ export function discovery(rail,library,courses,fiction){
     row.innerHTML='<span></span><b></b><svg class="icon" aria-hidden="true"><use href="#move"/></svg>'
     if(photo){
       const thumb=new Image()
-      thumb.src=photo.poster||photo.src
+      thumb.loading='lazy'
+      thumb.decoding='async'
+      thumb.src=photo.dataset.poster||photo.poster||photo.src
       thumb.alt=''
       row.firstChild.append(thumb)
     }else if(id==='bs-books'||id==='novels'){

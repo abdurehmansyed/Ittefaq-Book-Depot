@@ -97,10 +97,31 @@ clothes.forEach((img,i)=>{
 })
 document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target)&&!toggle.contains(e.target))close()})
 header.addEventListener('focusout',e=>{if(e.relatedTarget&&!header.contains(e.relatedTarget))close()})
+// Load the destination first, even when a menu jump crosses the whole shop.
+const prepared=new Set()
+function prepare(index,urgent=false){
+  if(!scenes[index]||prepared.has(index))return
+  prepared.add(index)
+  const movie=scenes[index].querySelector('video[data-poster]')
+  if(movie)movie.poster=movie.dataset.poster
+  if(view&&!graphicsLost&&scenes[index].id==='university')return
+  const resources=[...scenes[index].querySelectorAll('img[loading=lazy]')]
+  if(index===uniforms+1||index===uniforms+2)resources.push(...rail.querySelectorAll('img[loading=lazy]'))
+  for(const img of resources){
+    img.fetchPriority=urgent?'high':'low'
+    img.decoding='async'
+    img.loading='eager'
+  }
+}
 function activate(index){
   if(index===scene)return
   const previous=scene
   scene=index
+  prepare(index,true)
+  if(!navigating||navigating.to===index){
+    prepare(index+1)
+    prepare(index-1)
+  }
   if(index===uniforms&&changeAt!==Infinity)changeAt=time+4.8
   syncVideos()
   scenes.forEach((el,i)=>{
@@ -231,12 +252,13 @@ function render(p,dt=0){
       }
     }
   }
-  view?.draw(studioP,time,x,y,{x:tx,y:ty},shelves)
+  if(!graphicsLost)view?.draw(studioP,time,x,y,{x:tx,y:ty},shelves,dt)
 }
 
 function syncVideos(){
+  const blocked=paused||reduced.matches||document.querySelector('dialog[open]')
   for(const video of videos){
-    const play=!paused&&(!navigating||navigating.to===scene)&&video.closest('section')===scenes[scene]&&!reduced.matches
+    const play=!blocked&&(!navigating||navigating.to===scene)&&video.closest('section')===scenes[scene]
     if(play){video.muted=true;video.play().catch(()=>{})}
     else video.pause()
   }
@@ -265,6 +287,7 @@ function wardrobe(p){
 
 function navigate(to,historyMode=true,settling=false){
   if(to<0||to>=count)return
+  prepare(to,true)
   if(!settling)close()
   if(historyMode&&location.hash!==id(to))history.pushState(null,'',id(to))
   clearTimeout(drag)
@@ -374,6 +397,7 @@ function request(){
 }
 function loop(now){
   frame=0
+  if(paused||document.querySelector('dialog[open]')){last=0;return}
   const step=last?Math.min(.064,Math.max(0,(now-last)/1000)):1/60
   last=now
   const still=reduced.matches
@@ -403,7 +427,9 @@ function loop(now){
   y=still?0:lerp(y,mouseY,1-Math.exp(-step*5))
   // Use the browser's native frame cadence, including 90/120/144 Hz panels.
   render(position,step)
-  if(!still||navigating||position!==goal)request()
+  const shelf=position===bs?courses:position===novels?fiction:null
+  if(navigating||position!==goal||(!still&&(!shelf||shelf.moving())))request()
+  else last=0
 }
 function boot(){
   get('main').style.setProperty('--scenes',count)
@@ -423,6 +449,10 @@ function boot(){
     if(view)root.classList.add('enhanced')
   })
   document.fonts.ready.then(measure)
+  for(const dialog of all('dialog')){
+    dialog.addEventListener('close',()=>{syncVideos();request()})
+    dialog.addEventListener('toggle',()=>{if(dialog.open)syncVideos()})
+  }
   // Centre the same shelf again after focus returns to a transformed book.
   get('#detail').addEventListener('close',()=>{
     if(!navigating&&shelvesByScene.has(scene)){
@@ -438,12 +468,16 @@ function boot(){
   reduced.addEventListener('change',()=>{syncVideos();request()})
   document.addEventListener('visibilitychange',()=>{
     paused=document.hidden
+    courses.reset()
+    fiction.reset()
     syncVideos()
     if(!paused){last=0;request()}
   })
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault()
     graphicsLost=true
+    prepared.delete(lookup('#university'))
+    prepare(lookup('#university'))
     root.classList.remove('enhanced')
     request()
   })

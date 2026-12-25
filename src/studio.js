@@ -105,14 +105,15 @@ export function studio(canvas){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,100)
   camera.position.z=20
   const H=40*Math.tan(16*PI/180)
-  let W,scale,mobile,w,h
+  let W,scale,mobile,w,h,ratio
+  let detail=1,windowTime=0,samples=0,slow=0
   const compact=matchMedia('(pointer:coarse),(max-width:820px)').matches
   lights(scene,renderer,compact)
   const {book,update}=makeBook()
   book.traverse(m=>{m.castShadow=true;m.receiveShadow=true})
   const pencils=[pencil(),pencil(false)]
   const chain=makeClips(scene,compact)
-  const rack=makeRack(scene)
+  let rack
   scene.add(book,...pencils)
 
   function resize(width,height) {
@@ -124,8 +125,25 @@ export function studio(canvas){
     scale=mobile?min(W/7.8,H/12):min(W/12.3,H/8.65)
     camera.aspect=w/h
     camera.updateProjectionMatrix()
-    const ratio=min(devicePixelRatio,compact?1.55:1.45,Math.sqrt((compact?1280000:2600000)/w/h))
-    renderer.setDrawingBufferSize(w,h,ratio)
+    ratio=min(devicePixelRatio,compact?1.55:1.45,Math.sqrt((compact?1280000:2600000)/w/h))
+    renderer.setDrawingBufferSize(w,h,ratio*detail)
+    windowTime=samples=slow=0
+  }
+  // On a sustained GPU bottleneck reduce only the 3D drawing buffer. Keep
+  // text, covers and the browser's animation cadence at native resolution.
+  // Use a long sample window so shader compilation and single stalls don't
+  // trigger a resize. Never oscillate between resolutions while scrolling.
+  function adapt(dt){
+    if(detail<=.7||!dt)return
+    samples++
+    if(dt>.021)slow++
+    windowTime+=dt
+    if(windowTime<1.6)return
+    if(slow>samples*.40){
+      detail=detail===1?.84:.7
+      renderer.setDrawingBufferSize(w,h,ratio*detail)
+    }
+    windowTime=samples=slow=0
   }
   // Points are in fractions of the screen, with depth in book-space units.
   function pos(x,y,depth) {
@@ -133,11 +151,13 @@ export function studio(canvas){
     return v(x*W*(1-z/20),y*H*(1-z/20),z)
   }
 
-  function draw(p,t,lookX,lookY,tag,shelves) {
+  function draw(p,t,lookX,lookY,tag,shelves,dt) {
     const hidden=shelves>.985
     if(canvas.hidden!==hidden)canvas.hidden=hidden
     if(hidden)return
-    rack(p,t,W,H,mobile,lookX,lookY)
+    adapt(dt)
+    if(!rack&&Math.abs(p-8.5)<2.4)rack=makeRack(scene)
+    rack?.(p,t,W,H,mobile,lookX,lookY)
     const study=(1-ease(Math.abs(p-2),.04,.77))*(1-shelves)
     const open=ease(p,0,.85)
     const gone=ease(p,.49,1.05)

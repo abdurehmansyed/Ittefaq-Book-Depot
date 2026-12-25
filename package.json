@@ -5,6 +5,7 @@
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=docs/store.js",
     "standalone": "node src/standalone.cjs",
+    "spines": "node src/spines.cjs",
     "films": "node src/render.cjs"
   },
   "devDependencies": {

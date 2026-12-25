@@ -1,4 +1,9 @@
 @font-face{font-family:Naskh;font-weight:600;font-style:normal;font-display:swap;src:url(./assets/naskh.woff2) format('woff2')}
+/* Scenes share one fixed stage. Native lazy loading needs to distinguish
+   distant chapters from images actually approaching the viewport. */
+@media(scripting:enabled){
+  #stage .scene img[loading=lazy],#stage #rail img[loading=lazy]{display:none}
+}
 .library{color:#142744;--book:40vh;--middle:47%;--caption:73%;--tint:#142744;--wash:#f8fbff}
 #novels{--tint:#322539;--wash:#fff9ed;color:var(--tint)}
 .library [lang=ur]{font-family:Naskh,"Noto Naskh Arabic",serif;font-weight:600;letter-spacing:normal}
@@ -32,12 +37,12 @@
 .jacket:after{background:linear-gradient(96deg,#1a142026,transparent 20%,#fff1 45%,transparent 75%),linear-gradient(90deg,#0004,#fff2 1.5%,#0002 3%,#fff3 4.7%,transparent 6.6%,transparent 98%,#0002);box-shadow:inset 0 .003em .003em #fff4,inset 0 -.004em .003em #0c10122b}
 .binding .binding-edge{left:50%;width:.154em;margin-left:-.077em;transform:rotateY(-90deg) translateZ(.321em);border-radius:.012em;box-shadow:0 .012em .024em #2419292f}
 .binding-edge:after{background:linear-gradient(90deg,#05050e55,#fff1 4%,#fff3 8%,transparent 23%,#12091d0d 70%,#180f2040 94%,#fff1 98%,#20141440);box-shadow:inset 0 .003em .005em #fff5,inset 0 -.006em .004em #25192040}
-.binding-edge img{position:absolute;top:4.5%;left:16%;width:68%;height:12.4%;object-fit:cover;object-position:center;border:.002em solid #fff4;border-radius:.005em}
+.binding-edge em{position:absolute;top:4.5%;left:16%;width:68%;height:12.4%;background-image:url(./assets/spines.webp);border-radius:.005em;box-shadow:inset 0 0 0 .002em #fff4}
 .binding-edge b{position:absolute;display:block;left:50%;top:53%;width:15em;white-space:nowrap;transform:translate(-50%,-50%) rotate(90deg);line-height:1.3;font-size:.041em;font-weight:560;letter-spacing:.012em}
 .binding-edge b[lang=ur]{font-size:.066em}
 #novels .binding-edge b[lang=en],#novels .binding-edge b:not([lang]){font-family:Georgia,serif;font-size:.044em;font-weight:normal}
 .binding-edge i{position:absolute;bottom:2.6%;left:12%;width:76%;line-height:1.9;font:normal .042em/1.9 Georgia,serif;opacity:.86;border-block:1px solid currentColor}
-.binding:nth-child(3n) .binding-edge img{border-radius:50%;height:10.5%}
+.binding:nth-child(3n) .binding-edge em{border-radius:50%;height:10.5%}
 .binding:nth-child(even) i{border-style:double none;border-width:3px}
 .binding span{transition:filter .25s}
 .binding.closed{transform-style:flat;width:.154em;margin-left:-.077em;pointer-events:auto}

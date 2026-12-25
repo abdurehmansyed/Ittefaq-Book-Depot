@@ -115,6 +115,8 @@ export function makeBook() {
         ao.push(shade,shade,shade)
       }
       g.setAttribute("color",new T.Float32BufferAttribute(ao,3))
+      g.attributes.position.setUsage(T.DynamicDrawUsage)
+      g.attributes.normal.setUsage(T.DynamicDrawUsage)
       const leaf=add(book,g,mat)
       leaf.frustumCulled=false
       leaves.push({g,j,side})
@@ -135,6 +137,7 @@ export function makeBook() {
     for(const {bank,side} of banks)bank.rotation.y=-side*splay
     for(const {g,j,side} of leaves){
       const pos=g.attributes.position
+      const normal=g.attributes.normal
       const lift=lifts[j]
       const wave=(cos(t*1.64+j*.47+side*1.18)*.5+.5)*.122
       const flutter=j>7?wave*(j-7):0
@@ -149,19 +152,27 @@ export function makeBook() {
       const step=(pageW-.02*j/10)/36
       // Integrate tangent angles along the page so it curves without stretching.
       for(let row=0;row<=4;row++){
-        let x=0,z=.414+j*.012
+        const z0=.414+j*.012
+        let x=0,z=z0
         const v=row/4
         for(let i=0;i<=36;i++){
           const a=base+curvature*bends[i]+(v-.5)*curl
+          const ca=cos(a),sa=sin(a)
           if(i){
-            x+=side*cos(a)*step
-            z+=sin(a)*step
+            x+=side*ca*step
+            z+=sa*step
           }
-          pos.setXYZ(row*37+(side>0?i:36-i),x,(.5-v)*pageH,z)
+          const index=row*37+(side>0?i:36-i)
+          pos.setXYZ(index,x,(.5-v)*pageH,z)
+          // The page tangent and curl give the normal directly. Avoid a
+          // second pass through every triangle of all twenty moving leaves.
+          const ny=(sa*(z-z0)+side*ca*x)*curl/pageH
+          const inv=1/Math.sqrt(1+ny*ny)
+          normal.setXYZ(index,-side*sa*inv,ny*inv,ca*inv)
         }
       }
       pos.needsUpdate=true
-      g.computeVertexNormals()
+      normal.needsUpdate=true
     }
     const rp=ribbonGeometry.attributes.position
     for(let j=0;j<=45;j++){
