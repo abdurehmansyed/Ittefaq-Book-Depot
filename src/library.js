@@ -8,7 +8,7 @@ const label=lang=>({bs:'BS books',ur:'Urdu novels',en:'English novels'})[lang]
 // Two faces of each book are visible between the closed and open positions.
 // Their dimensions are shared with the spacing calculation below.
 const width=.642, depth=.154
-function volume(book){
+function volume(book,featured){
   const {title,author,spine,color,src,lang}=book
   const node=document.createElement('button')
   node.className='binding'
@@ -21,6 +21,11 @@ function volume(book){
    '<span class="binding-edge"><img alt="" draggable="false" decoding="async"><b></b><i>✦</i></span>'
   const name=node.querySelector('b')
   name.textContent=spine||title
+  const jacket=node.querySelector('.jacket')
+  jacket.dataset.title=lang==='ur'?spine:title
+  const cover=jacket.querySelector('img')
+  cover.fetchPriority=featured?'high':'auto'
+  cover.onload=()=>jacket.classList.add('loaded')
   if(lang==='ur'){
     name.lang='ur'
     name.dir='rtl'
@@ -83,14 +88,14 @@ export function createLibrary(section,reduced,request){
   function mount(){
     flow.replaceChildren()
     items=selection.map((book,i)=>{
-      const node=volume(book)
+      const node=volume(book,i===wrap(target,selection.length))
       node.onclick=()=>{
         if(swiped)return
         if(i===active)inspect()
         else move(wrap(i-target+items.length/2,items.length)-items.length/2)
       }
       flow.append(node)
-      return {node,i}
+      return {node,cover:node.querySelector('.jacket img')}
     })
     mounted=dirty=true
   }
@@ -195,7 +200,9 @@ export function createLibrary(section,reduced,request){
       showcase.style.opacity=1-smooth((d-.27)/.46)
       lastDelta=delta
     }
-    if(!playing||d>.05||hover||drag||section.querySelector(':focus-visible')||document.querySelector('dialog[open]'))idle=0
+    // Give readers the full viewing interval after a slow first download.
+    if(!playing||d>.05||hover||drag||document.readyState!=='complete'||!items[active]?.cover.complete||
+      section.querySelector(':focus-visible')||document.querySelector('dialog[open]'))idle=0
     else if((idle+=dt)>4.6){
       target++
       idle=0

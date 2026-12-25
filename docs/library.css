@@ -25,7 +25,9 @@
 .binding span{position:absolute;top:0;height:100%;backface-visibility:hidden;pointer-events:auto;overflow:hidden;background:var(--cloth)}
 .binding img{display:block;-webkit-user-drag:none;pointer-events:none}
 .binding .jacket{inset:0;transform:translateZ(.077em);border-radius:.008em .015em .015em .008em;box-shadow:.003em .018em .027em #0f112235}
-.jacket img{width:100%;height:100%}
+.jacket img{width:100%;height:100%;opacity:0}
+.jacket.loaded img{opacity:1}
+.jacket:not(.loaded):before{content:attr(data-title);position:absolute;inset:8% 7%;display:grid;place-items:center;border-block:1px solid currentColor;font:normal .072em/1.23 Georgia,serif;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
 .binding span:after{position:absolute;inset:0;content:'';pointer-events:none}
 .jacket:after{background:linear-gradient(96deg,#1a142026,transparent 20%,#fff1 45%,transparent 75%),linear-gradient(90deg,#0004,#fff2 1.5%,#0002 3%,#fff3 4.7%,transparent 6.6%,transparent 98%,#0002);box-shadow:inset 0 .003em .003em #fff4,inset 0 -.004em .003em #0c10122b}
 .binding .binding-edge{left:50%;width:.154em;margin-left:-.077em;transform:rotateY(-90deg) translateZ(.321em);border-radius:.012em;box-shadow:0 .012em .024em #2419292f}
