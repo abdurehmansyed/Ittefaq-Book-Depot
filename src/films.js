@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+const renderer=new T.WebGLRenderer({alpha:window.kind==='birdie',antialias:true,preserveDrawingBuffer:true})
 renderer.setSize(720,900)
 const scene=new T.Scene()
 const {PI,sin,cos}=Math
@@ -172,8 +172,14 @@ function shuttle(){
   root.scale.setScalar(.976+.068*sin(a))
  }
 }
-const draw=window.kind==='shuttles'?shuttle():window.kind==='sports'?ball():notes()
+const draw=['shuttles','birdie'].includes(window.kind)?shuttle():window.kind==='sports'?ball():notes()
 window.frameAt=(f)=>{
+ if(window.kind==='birdie'){
+  scene.background=null
+  root.rotation.set(.4,0,-Math.PI/2,'ZXY')
+  renderer.render(scene,cam)
+  return renderer.domElement.toDataURL('image/png').split(',')[1]
+ }
  draw(f*2*PI)
  renderer.render(scene,cam)
  return renderer.domElement.toDataURL('image/jpeg',.96).split(',')[1]

@@ -37,6 +37,16 @@ The book records in `docs/index.html` are grouped by `data-list` (`bs`, `ur`, `e
 
 Run `npm run spines` after adding or reordering covers and commit the regenerated `docs/assets/spines.webp`. The shelves load this small sheet of thumbnails along with the selected book and its two neighbours. Offscreen scenes wait until the visitor approaches them. On sustained slow frames the 3D renderer steps down its resolution while keeping type and covers sharp.
 
+## Bags and badminton
+
+The [bag rail](https://ittefaqbook.shop/#bags) shows three school bags and three college backpacks. The [badminton court](https://ittefaqbook.shop/#badminton) displays four styles of racket followed by the nylon shuttle collection. The bag and racket pictures are AI-generated illustrations of the range. Check colours and models with the shop. The shuttle is rendered from the Three.js model with `node src/render.cjs --birdie`.
+
+The interactive displays use `src/gear.js` and `docs/gear.css`. Left and right arrow keys and horizontal swipes change the item. With reduced motion enabled, the shot control opens a racket preview.
+
+## Search visibility
+
+The canonical page is [ittefaqbook.shop](https://ittefaqbook.shop/). The URLs with fragments lead to chapters within this page. The [sitemap](https://ittefaqbook.shop/sitemap.xml) lists the canonical page, and [robots.txt](https://ittefaqbook.shop/robots.txt) links to it. Keep the domain verification TXT record at the DNS provider. The shop information and website name are in the JSON-LD blocks in `docs/index.html`.
+
 The school book display features a [Class 10 English textbook](https://mkg.com.pk/products/english-text-book-class-10th). Classes 4–8 use original Ittefaq class markers. The exam shelf shows examples from Hamdard Scholar for [Class 9](https://mkg.com.pk/products/hamdard-scholar-physics-9th-class-up-to-date-papers-exam-practice-2025) and [Class 10](https://mkg.com.pk/products/hamdard-scholar-english-10th-class-up-to-date-papers-exam-2025), and Scholar Easy Exam for [Class 11](https://scholarpublications.pk/shop/products/chemistry-11-easy-exam-up-to-date-solved-papers-2025-26) and [Class 12](https://scholarpublications.pk/shop/products/biology-12-easy-exam-up-to-date-solved-papers-2018-2025).
 
 Scholar Publications supplied the catalogue imagery on these product pages for the featured 2026 Punjab series.

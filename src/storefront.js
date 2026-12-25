@@ -37,7 +37,7 @@ export function overlay(dialog){
   if(active)active.close()
   dialog.showModal()
 }
-export function discovery(rail,library,courses,fiction){
+export function discovery(rail,library,courses,fiction,packs,rackets){
   const finder=get('#finder')
   const input=finder.querySelector('input')
   const list=finder.querySelector('.matches')
@@ -61,16 +61,19 @@ export function discovery(rail,library,courses,fiction){
     ['notebooks','Ittefaq notebooks','notes copies writing journals'],
     ['stationery','Stationery','pencils erasers sharpeners pens rulers geometry stationary'],
     ['art','Paints & colours','colors painting art brushes colouring systems coloring systems drawing pencils'],
+    ['bags','School & college bags','bags backpacks bookbags backpack rucksack school college laptop canvas flap pockets roll top black orange daisy navy blue red lilac pink varsity'],
     ['uniforms','School uniforms','government higher secondary school ghss djps district jinnah public school iqbal public school ips pinstripe checked shirts ties trousers'],
     ['coats','School coats','blue navy grey gray blazers winter uniforms district jinnah djps iqbal'],
     ['sweaters','Sweaters','blue navy grey gray pullovers winter school uniforms'],
     ['caps','School caps','school uniforms hats'],
     ['sports','Sports gear','football cricket balls bats sports'],
+    ['badminton','Badminton rackets','sports badminton racket rackets racquet racquets power premium speed all round practice grip smash feather head light heavy match doubles'],
     ['shuttles','Nylon shuttles','gs tournament nylon badminton shuttlecock box sports'],
     ['printing','Printing & photocopies','printing photocopy print photocopier services documents assignments copies'],
     ['visit','Store hours & directions','address phone location google maps call open closed king road near ghss sohawa mandi bahauddin']
   ]
   const thumbs={
+    bags:'#bags .pack img',badminton:'#badminton .racquet img',
     books:'#books .textbook img','model-papers':'[data-cover="paper11"] img',
     'helping-books':'#helping-books img',coats:'.clothes .blazer img',sweaters:'.clothes img:nth-child(4)'
   }
@@ -97,6 +100,9 @@ export function discovery(rail,library,courses,fiction){
     list.append(row)
     row.addEventListener('click',()=>{
       const {grade,subject}=parse()
+      const search=input.value.toLowerCase()
+      if(id==='bags')packs.pick(/roll/.test(search)?5:/black|laptop/.test(search)?4:/college|canvas|flap/.test(search)?3:/red|navy|varsity/.test(search)?2:/daisy|pink|lilac/.test(search)?1:0)
+      if(id==='badminton')rackets.pick(/heavy|power|smash/.test(search)?2:/speed|light|doubles/.test(search)?1:/practice|all.round/.test(search)?3:0)
       if(id==='novels'){
         const lang=/english/i.test(input.value)?'en':'ur'
         fiction.pick(fiction.books.find(book=>book.lang===lang))
@@ -105,8 +111,7 @@ export function discovery(rail,library,courses,fiction){
       if(id==='model-papers')rail.pick(grade>=4&&grade<=12?grade-4:7)
       if(id==='helping-books')library.pick((grade===12?4:0)+subject,grade)
       if(id==='uniforms'){
-        const query=input.value.toLowerCase()
-        const idx=/iqbal|ips|checked/.test(query)?1:/ghss|government|solid/.test(query)?2:0
+        const idx=/iqbal|ips|checked/.test(search)?1:/ghss|government|solid/.test(search)?2:0
         target.querySelectorAll('.choices button')[idx].click()
       }
     })

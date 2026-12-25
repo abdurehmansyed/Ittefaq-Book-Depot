@@ -1,6 +1,7 @@
 import {studio} from './studio.js'
 import {createShelf,fitCovers} from './shelves.js'
 import {createLibrary} from './library.js'
+import {bagRail,badminton} from './gear.js'
 import {storeHours,discovery} from './storefront.js'
 const get=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
@@ -12,6 +13,11 @@ const paint=document.createElement('div')
 paint.className='paint'
 paint.setAttribute('aria-hidden','true')
 viewport.prepend(paint)
+const transition=document.createElement('div')
+transition.className='chapter-fade'
+transition.hidden=true
+transition.setAttribute('aria-hidden','true')
+viewport.append(transition)
 const heroText=[get('.hero-copy'),get('.note')]
 const mark=get('.wordmark'), tag=get('.tag'), poster=get('.poster')
 const toggle=get('.menu'),dropdowns=all('.dropdown button')
@@ -41,7 +47,7 @@ tag.addEventListener('click',()=>{
 const layers=scenes.map(el=>({
   el,copy:el.querySelector('.story'),art:el.querySelector('.product'),visible:null
 }))
-const colors=[[246,246,244],[225,226,228],[235,232,224],[213,224,237],[229,233,239],[229,237,245],[244,238,228],[25,25,28],[36,36,41],[14,14,16],[23,22,25],[20,32,54],[214,224,236],[223,229,235],[179,200,228],[41,9,16],[7,43,39],[116,11,22],[222,22,32]]
+const colors=[[246,246,244],[225,226,228],[235,232,224],[213,224,237],[229,233,239],[229,237,245],[244,238,228],[25,25,28],[36,36,41],[14,14,16],[23,22,25],[28,28,55],[20,32,54],[214,224,236],[223,229,235],[179,200,228],[41,9,16],[4,52,53],[7,43,39],[116,11,22],[222,22,32]]
 const fills=colors.map(color=>'rgb('+color.join(',')+')')
 const canvas=get('#webgl'),videos=all('video')
 const navItems=all('.logo,nav a,nav button')
@@ -53,9 +59,12 @@ const guideShelf=createShelf(scenes[helping],true,reduced,request)
 const bs=lookup('#bs-books'),novels=lookup('#novels')
 const courses=createLibrary(scenes[bs],reduced,request)
 const fiction=createLibrary(scenes[novels],reduced,request)
-const shelvesByScene=new Map([[papers,paperShelf],[helping,guideShelf],[bs,courses],[novels,fiction]])
+const bags=lookup('#bags'),court=lookup('#badminton')
+const packs=bagRail(scenes[bags],reduced,request)
+const rackets=badminton(scenes[court],reduced,request)
+const shelvesByScene=new Map([[papers,paperShelf],[helping,guideShelf],[bs,courses],[novels,fiction],[bags,packs],[court,rackets]])
 storeHours()
-discovery(paperShelf,guideShelf,courses,fiction)
+discovery(paperShelf,guideShelf,courses,fiction,packs,rackets)
 
 function close(){
   for(const trigger of dropdowns){
@@ -149,6 +158,8 @@ function measure(){
   foot=get('footer').offsetHeight
   courses.measure(w,h,header.offsetHeight,foot)
   fiction.measure(w,h,header.offsetHeight,foot)
+  packs.measure(w,h,header.offsetHeight,foot)
+  rackets.measure(w,h,header.offsetHeight,foot)
   // Use the small viewport for the scroll step. Browser bars may change the
   // visible height on every swipe without changing this measurement.
   dist=h
@@ -174,19 +185,24 @@ function measure(){
   view?.resize(w,h)
   if(oldDist&&oldDist!==dist){
     const p=navigating?.to??(reduced.matches?Math.round(position):position)
+    transition.hidden=true
     navigating=null
     window.scrollTo(0,p*dist)
-    if(reduced.matches)position=goal=p
+    position=goal=p
+    velocity=0
   }
   read()
   request()
 }
 
 function render(p,dt=0){
-  // Pause the WebGL timeline for both pairs of interactive book shelves.
+  // The interactive displays own their frames. Park the WebGL timeline
+  // while they pass so the garments and the closing tag remain in sync.
   const studioP=p-Math.min(2,Math.max(0,p-(papers-1)))-Math.min(2,Math.max(0,p-(bs-1)))
+                -clamp(p-bags+1)-clamp(p-court+1)
   const shelves=Math.max(ease((p-papers+.97)/.84)*ease((helping+.97-p)/.84),
-                         ease((p-bs+.97)/.84)*ease((novels+.97-p)/.84))
+                         ease((p-bs+.97)/.84)*ease((novels+.97-p)/.84),
+                         ease((.97-Math.abs(p-bags))/.84),ease((.97-Math.abs(p-court))/.84))
   const moved=p!==previousPosition
   if(moved){
     previousPosition=p
@@ -209,11 +225,13 @@ function render(p,dt=0){
   const tx=(portrait?0:.22)
   const ty=(.5-(base-tagHeight*.439)/h)+ease(tagD)*1.26
   if(scene===uniforms&&!reduced.matches&&time>=changeAt)choose((selected+1)%3)
-  wardrobe(studioP)
+  if(moved||Math.abs(studioP-8.5)<1.38)wardrobe(studioP)
   paperShelf.draw(p-papers,time,x,y,dt)
   guideShelf.draw(p-helping,time,x,y,dt)
   courses.draw(p-bs,dt)
   fiction.draw(p-novels,dt)
+  packs.draw(p-bags,time,dt,x)
+  rackets.draw(p-court,time,dt,x)
   for(let i=0;i<count;i++){
     if(!moved&&!layers[i].visible)continue
     const {el,art,copy}=layers[i]
@@ -292,8 +310,16 @@ function navigate(to,historyMode=true,settling=false){
   if(historyMode&&location.hash!==id(to))history.pushState(null,'',id(to))
   clearTimeout(drag)
   const distance=Math.abs(to-position)
-  const duration=settling?170+distance*255:440+Math.min(10,distance)*142
-  navigating={to,from:settling?goal:position,scrollStart:scrollY,start:performance.now(),duration:reduced.matches?0:duration}
+  // Long menu jumps would otherwise flash through many unrelated products
+  // and force all of their images and textures to load at once.
+  const direct=distance>2.1&&!settling&&!reduced.matches
+  const duration=direct?540:settling?170+distance*255:440+distance*142
+  transition.hidden=!direct
+  if(direct){
+    transition.style.backgroundColor=fills[Math.round(position)]
+    transition.style.opacity='0'
+  }
+  navigating={to,direct,from:settling?goal:position,scrollStart:scrollY,start:performance.now(),duration:reduced.matches?0:duration}
   restingAt=to
   request()
 }
@@ -337,6 +363,7 @@ document.addEventListener('pointerleave',()=>{mouseX=mouseY=0})
 function interrupt(){
   clearTimeout(drag)
   if(navigating){
+    transition.hidden=true
     navigating=null
     restingAt=Math.round(position)
     read()
@@ -347,7 +374,7 @@ window.addEventListener('wheel',interrupt,{passive:true})
 window.addEventListener('touchstart',e=>{
   inTouch=true
   interrupt()
-  swipe=e.touches.length===1&&!e.target.closest('.bookshelf,.library,dialog,nav')?e.touches[0]:null
+  swipe=e.touches.length===1&&!e.target.closest('.bookshelf,.library,.gear,dialog,nav')?e.touches[0]:null
 },{passive:true})
 window.addEventListener('touchend',e=>{
   inTouch=e.touches.length>0
@@ -405,9 +432,19 @@ function loop(now){
   if(navigating){
     const n=navigating
     const f=n.duration?clamp((now-n.start)/n.duration):1
-    window.scrollTo(0,lerp(n.scrollStart,n.to*dist,ease(f)))
-    goal=lerp(n.from,n.to,ease(f))
-    if(f===1){navigating=null;syncVideos()}
+    if(n.direct){
+      transition.style.opacity=ease(f/.37)*(1-ease((f-.45)/.55))
+      if(f>=.4&&!n.switched){
+        n.switched=true
+        position=goal=n.to
+        velocity=0
+        window.scrollTo(0,n.to*dist)
+      }
+    }else{
+      window.scrollTo(0,lerp(n.scrollStart,n.to*dist,ease(f)))
+      goal=lerp(n.from,n.to,ease(f))
+    }
+    if(f===1){transition.hidden=true;navigating=null;syncVideos()}
   }
   goal=Math.max(0,Math.min(end,goal))
   // Exact solution of a critically damped spring for the elapsed frame.
@@ -418,10 +455,14 @@ function loop(now){
     velocity=0
   }else{
     const rate=inTouch?39:27
+    // On reversal, remove residual momentum that would pull the scene
+    // away from the finger, or send it past a new resting point.
+    if(offset*velocity>0)velocity=0
     const decay=Math.exp(-rate*step)
     const impulse=(velocity+rate*offset)*step
     velocity=(velocity-rate*impulse)*decay
-    position=Math.max(0,Math.min(end,goal+(offset+impulse)*decay))
+    if(offset*(offset+impulse)<=0){position=goal;velocity=0}
+    else position=Math.max(0,Math.min(end,goal+(offset+impulse)*decay))
   }
   x=still?0:lerp(x,mouseX,1-Math.exp(-step*5))
   y=still?0:lerp(y,mouseY,1-Math.exp(-step*5))
