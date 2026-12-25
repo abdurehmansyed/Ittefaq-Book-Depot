@@ -16,9 +16,6 @@
 .library button[aria-pressed=true]{background:var(--tint);color:white}
 .languages button{display:flex;justify-content:center;gap:.3rem;width:auto;padding:0 1em;font-weight:605;border-radius:22px;font-size:.94rem}
 .languages span{font-size:1.27em}
-.reading svg{width:17px;stroke-width:3.3}
-.reading svg path+path{stroke-width:1.4;fill:currentColor}
-.reading:not(.stopped) svg path+path,.reading.stopped path:first-child{display:none}
 
 .showcase{position:absolute;inset:0;z-index:3;pointer-events:none;user-select:none;-webkit-user-select:none}
 .book-flow{position:absolute;top:var(--middle);margin-top:calc(var(--book)*-.5);height:var(--book);width:100%;pointer-events:auto;touch-action:pan-y pinch-zoom;cursor:grab;isolation:isolate}

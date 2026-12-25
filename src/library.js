@@ -1,4 +1,4 @@
-import {overlay} from './storefront.js'
+import {overlay,bookInterval} from './storefront.js'
 
 const wrap=(value,n)=>(value%n+n)%n
 const clamp=v=>Math.max(0,Math.min(1,v))
@@ -49,12 +49,12 @@ export function createLibrary(section,reduced,request){
   const books=catalogue.filter(book=>book.section===section)
   const flow=get('.book-flow'),showcase=get('.showcase')
   const info=get('.inspect-book'),titleText=info.querySelector('strong'),byline=get('.byline')
-  const languages=list('[data-lang]'),layouts=list('[data-flat]'),play=get('.reading')
+  const languages=list('[data-lang]'),layouts=list('[data-flat]')
   const [prev,next]=list('.turn-page')
   let group,items=[],selection,active,dirty=true
   let height=0,screen=0,flat=0,layout=0,position=0,target=0,timer=0
-  let drag=null,swiped=false,playing=!reduced.matches,hover=false,lastDelta
-  let mounted=false,speed=0
+  let drag=null,swiped=false,lastDelta
+  let mounted=false,speed=0,autoTick=0
   const cursors=new Map()
 
   function reset(){
@@ -63,19 +63,21 @@ export function createLibrary(section,reduced,request){
   }
   const moving=()=>dirty||(!drag&&position!==target)||flat!==layout
   function held(){
-    return !playing||hover||drag||document.hidden||section.inert||
-      section.querySelector(':focus-visible')||document.querySelector('dialog[open]')
+    return reduced.matches||drag||document.hidden||section.inert||document.querySelector('dialog[open]')
   }
   function schedule(){
-    if(timer||held()||moving())return
-    const cover=items[active].cover
+    if(timer||held())return
+    // Count the turn itself in the interval and wait for slow covers.
+    const cover=items[wrap(target,items.length)].cover
     if(!cover.complete)return
     timer=setTimeout(()=>{
       timer=0
       if(held()||moving())return
       target++
+      autoTick=performance.now()
+      schedule()
       request()
-    },4600)
+    },bookInterval)
   }
 
   function measure(w,h,top,bottom){
@@ -109,15 +111,6 @@ export function createLibrary(section,reduced,request){
       info.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:310,easing:'ease-out'})
     }
   }
-  function setPlaying(value){
-    playing=value&&!reduced.matches
-    play.hidden=reduced.matches
-    play.classList.toggle('stopped',!playing)
-    play.title=playing?'Pause automatic browsing':'Start automatic browsing'
-    play.setAttribute('aria-label',play.title)
-    reset()
-    request()
-  }
   function loadCover(i,urgent=false){
     const n=wrap(i,items.length)
     const image=items[n].cover
@@ -145,6 +138,7 @@ export function createLibrary(section,reduced,request){
     mounted=dirty=true
   }
   function choose(lang,book){
+    autoTick=0
     speed=0
     if(group)cursors.set(group,wrap(target,selection.length))
     const changed=group!==lang
@@ -162,11 +156,11 @@ export function createLibrary(section,reduced,request){
     request()
   }
   function pick(book){
-    setPlaying(false)
     choose(book.lang,book)
   }
   function move(steps){
-    setPlaying(false)
+    reset()
+    autoTick=0
     target+=Math.round(steps)
     if(mounted)loadCover(target,true)
     request()
@@ -245,6 +239,12 @@ export function createLibrary(section,reduced,request){
       lastDelta=delta
     }
     if(!drag&&position!==target){
+      // Account for skipped frames without delaying the following title.
+      if(autoTick){
+        const now=performance.now()
+        dt=Math.min(1,(now-autoTick)/1000)
+        autoTick=now
+      }
       const offset=position-target
       const step=(speed+offset*8.6)*dt
       const decay=Math.exp(-8.6*dt)
@@ -252,6 +252,7 @@ export function createLibrary(section,reduced,request){
       speed=(speed-8.6*step)*decay
       if((Math.abs(target-position)<.0004&&Math.abs(speed)<.01)||reduced.matches){
         position=target
+        autoTick=0
         speed=0
       }
       dirty=true
@@ -272,19 +273,14 @@ export function createLibrary(section,reduced,request){
     reset()
     request()
   }
-  play.onclick=()=>{
-    setPlaying(!playing)
-    play.blur()
-  }
-  reduced.addEventListener('change',()=>setPlaying(!reduced.matches))
+  reduced.addEventListener('change',reset)
   info.onclick=inspect
   prev.onclick=()=>move(-1)
   next.onclick=()=>move(1)
-  section.addEventListener('focusout',request)
-  flow.onpointerenter=e=>{hover=e.pointerType==='mouse';if(hover)reset()}
-  flow.onpointerleave=()=>{hover=false;request()}
   flow.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return
+    reset()
+    autoTick=0
     swiped=false
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,initial:position}
   }
@@ -295,7 +291,6 @@ export function createLibrary(section,reduced,request){
       if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(drag.y-e.clientY))return
       swiped=true
       flow.setPointerCapture(e.pointerId)
-      setPlaying(false)
     }
     position=drag.initial+dx/Math.max(62,height*.29)
     speed=0
@@ -314,7 +309,6 @@ export function createLibrary(section,reduced,request){
     drag=null
     request()
   }
-  setPlaying(playing)
   choose(books[0].lang)
   return {books,measure,pick,draw,advance:move,moving,reset}
 }

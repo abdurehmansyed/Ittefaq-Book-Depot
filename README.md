@@ -31,7 +31,7 @@ The 3D animations use [Three.js](docs/assets/three-license.txt). The typeface is
 
 Use the search button or press `/` to find a section. Choose a class or swipe the shelf horizontally. Select the centre book for a larger view. The catalogue illustrates the range in store. Call to check exact editions and subjects.
 
-[BS books](https://ittefaqbook.shop/#bs-books) opens on Functional English. [Novels](https://ittefaqbook.shop/#novels) has Urdu and English shelves. Visitors can use the arrows, tap a spine, swipe, switch between perspective and straight views, or pause automatic browsing. Search accepts author names, Roman Urdu and Urdu script.
+[BS books](https://ittefaqbook.shop/#bs-books) opens on Functional English. [Novels](https://ittefaqbook.shop/#novels) has Urdu and English shelves. The book shelves advance every 2.5 seconds unless the device requests reduced motion. Visitors can use the arrows, tap a spine, swipe or switch between perspective and straight views. Search accepts author names, Roman Urdu and Urdu script.
 
 The book records in `docs/index.html` are grouped by `data-list` (`bs`, `ur`, `en`). Each row contains the title, byline, optional short spine title or Urdu title, binding colour and local image path. Update [cover sources](COVERS.md) with each change. The shelf animations are in `src/library.js`, with styles in `docs/library.css`. Urdu titles use [Noto Naskh Arabic](docs/assets/naskh-license.txt).
 

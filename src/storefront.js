@@ -1,4 +1,5 @@
 const get=s=>document.querySelector(s)
+export const bookInterval=2500 // milliseconds between automatic book turns
 
 // Store hours always use the shop's time zone, including for visitors abroad.
 export function storeHours(){
@@ -102,7 +103,7 @@ export function discovery(rail,library,courses,fiction){
       }
       if(id==='bs-books')courses.pick(courses.books[0])
       if(id==='model-papers')rail.pick(grade>=4&&grade<=12?grade-4:7)
-      if(id==='helping-books')library.pick((grade===12?4:0)+subject,true,grade)
+      if(id==='helping-books')library.pick((grade===12?4:0)+subject,grade)
       if(id==='uniforms'){
         const query=input.value.toLowerCase()
         const idx=/iqbal|ips|checked/.test(query)?1:/ghss|government|solid/.test(query)?2:0

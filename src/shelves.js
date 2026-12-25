@@ -1,4 +1,4 @@
-import {overlay} from './storefront.js'
+import {overlay,bookInterval} from './storefront.js'
 
 const $=s=>document.querySelector(s)
 const clamp=x=>Math.max(0,Math.min(x,1))
@@ -69,8 +69,8 @@ export function createShelf(section,guide,reduced,request){
   const buttons=Array.from(section.querySelectorAll('.grades button,.years button'))
   const caption=shelf.querySelector('.book-caption')
   const total=books.length
-  let selected=guide?0:7,progress=selected,goal=selected,next=0,locked=false
-  let entered=false,over=false,drag=null,moved=false
+  let selected=guide?0:7,progress=selected,goal=selected,next=0
+  let entered=false,drag=null,moved=false
   function grade(){return guide?(selected<4?11:12):selected+4}
   function update(){
     const focus=guide?Math.floor(selected/4):selected
@@ -87,7 +87,7 @@ export function createShelf(section,guide,reduced,request){
     })
     for(const [i,el] of buttons.entries())el.tabIndex=i===focus?0:-1
   }
-  function pick(index,manual=true,gradeFilter){
+  function pick(index,gradeFilter){
     if(guide){
       description.textContent=gradeFilter&&gradeFilter!==11&&gradeFilter!==12
         ?'For Class '+gradeFilter+' guides, call us with your subject and medium. The featured Scholar covers are for Classes 11 and 12.'
@@ -96,7 +96,7 @@ export function createShelf(section,guide,reduced,request){
     const distance=wrap(index-selected+total/2,total)-total/2
     selected=wrap(index,total)
     goal+=distance
-    if(manual)locked=true
+    next=performance.now()+bookInterval
     if(reduced.matches||!entered)progress=goal
     update()
     request()
@@ -112,7 +112,6 @@ export function createShelf(section,guide,reduced,request){
     if(i===selected)details()
     else pick(i)
   })
-  section.addEventListener('focusin',()=>{locked=true})
   section.addEventListener('keydown',e=>{
     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
     e.preventDefault()
@@ -125,8 +124,6 @@ export function createShelf(section,guide,reduced,request){
       btn.focus({preventScroll:true})
     }else advance(dir)
   })
-  area.onpointerenter=e=>{over=e.pointerType==='mouse'}
-  area.onpointerleave=()=>{over=false}
   area.onpointerdown=e=>{
     if(e.button!==0||!e.isPrimary)return
     moved=false
@@ -159,13 +156,10 @@ export function createShelf(section,guide,reduced,request){
       entered=false
       return
     }
-    if(!entered){
-      next=t+6.5
-      entered=true
-    }
-    const held=over||drag||document.querySelector('dialog[open]')
-    if(held||d>.1)next=t+6.5
-    if(!reduced.matches&&!locked&&t>=next){pick(selected+1,false);next=t+6.5}
+    const now=performance.now()
+    if(!entered||drag||d>.1)next=now+bookInterval
+    entered=true
+    if(!reduced.matches&&now>=next)pick(selected+1)
     if(reduced.matches)progress=goal
     else if(!drag||!moved)progress+=(goal-progress)*(1-Math.exp(-dt*10))
     const leaving=smooth((d-.045)/.85)
