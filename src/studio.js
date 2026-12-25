@@ -61,7 +61,7 @@ function makeClips(scene) {
   points.push(v(.249,-.084,.024))
   const tube=new T.TubeGeometry(new T.CatmullRomCurve3(points),92,.042,10,false)
   const material=new T.MeshStandardMaterial({color:0xe3e3e5,metalness:1,roughness:.107,envMapIntensity:1.7})
-  const chain=new T.InstancedMesh(tube,material,96)
+  const chain=new T.InstancedMesh(tube,material,168)
   chain.frustumCulled=false
   scene.add(chain)
   const clip=new T.Object3D()
@@ -73,7 +73,7 @@ function makeClips(scene) {
     curve.points=nodes
     curve.updateArcLengths()
     const length=curve.getLength()
-    const count=min(96,max(1,Math.ceil(length/scale/1.005)))
+    const count=min(168,max(1,Math.ceil(length/scale/1.005)))
     chain.count=count
     const chrome=ease(p,.8,1.94)
     const base=dark.clone().lerp(silver,chrome)
@@ -131,7 +131,7 @@ export function studio(canvas){
     return v(x*W*(1-z/20),y*H*(1-z/20),z)
   }
 
-  function draw(p,t,lookX,lookY,tag) {
+  function draw(p,t,lookX,lookY,tag,shelves) {
     rack(p,t,W,H,mobile,lookX,lookY)
     const study=1-ease(Math.abs(p-2),.04,.77)
     const open=ease(p,0,.85)
@@ -200,10 +200,12 @@ export function studio(canvas){
       }
       return pt
     })
-    const unit=scale*(.627+.19*Math.abs(sin(PI*p))+.11*away-.27*attach)
-    const hide=1-ease(Math.abs(p-8.5),.55,1.31)
+    const unit=scale*(.49+.16*Math.abs(sin(PI*p))-.045*away-.055*attach)
+    const hide=max(shelves,1-ease(Math.abs(p-8.5),.55,1.31))
     for(const node of nodes)node.y+=hide*H*1.34
     chain(nodes,unit,t,p)
+    canvas.style.visibility=shelves>.985?'hidden':''
+    if(shelves>.985)return
     renderer.shadowMap.autoUpdate=book.visible
     renderer.render(scene,camera)
   }

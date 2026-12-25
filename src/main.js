@@ -1,4 +1,6 @@
 import {studio} from './studio.js'
+import {createShelf,fitCovers} from './shelves.js'
+import {storeHours,discovery} from './storefront.js'
 const get=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
 const scenes=all('.scene')
@@ -30,8 +32,13 @@ tag.addEventListener('click',()=>{
 const layers=scenes.map(el=>({
   el,copy:el.querySelector('.story'),art:el.querySelector('.product')
 }))
-const colors=[[246,246,244],[225,226,228],[229,233,239],[25,25,28],[36,36,41],[14,14,16],[23,22,25],[20,32,54],[214,224,236],[223,229,235],[179,200,228],[41,9,16],[7,43,39],[116,11,22],[222,22,32]]
+const colors=[[246,246,244],[225,226,228],[235,232,224],[213,224,237],[229,233,239],[25,25,28],[36,36,41],[14,14,16],[23,22,25],[20,32,54],[214,224,236],[223,229,235],[179,200,228],[41,9,16],[7,43,39],[116,11,22],[222,22,32]]
 const canvas=get('#webgl')
+const papers=lookup('#model-papers'),helping=lookup('#helping-books'),uniforms=lookup('#uniforms')
+const paperShelf=createShelf(scenes[papers],false,reduced,request)
+const guideShelf=createShelf(scenes[helping],true,reduced,request)
+storeHours()
+discovery(paperShelf,guideShelf)
 
 function close(){
   for(const trigger of dropdowns){
@@ -76,7 +83,7 @@ header.addEventListener('focusout',e=>{if(e.relatedTarget&&!header.contains(e.re
 function activate(index){
   if(index===scene)return
   scene=index
-  if(index===7)changeAt=time+4.8
+  if(index===uniforms&&changeAt!==Infinity)changeAt=time+4.8
   syncVideos()
   scenes.forEach((el,i)=>{
     el.inert=i!==scene
@@ -117,30 +124,37 @@ function measure(){
   mark.style.marginLeft=(width.actualBoundingBoxLeft*markX)+'px'
   tagHeight=tag.offsetHeight
   base=tag.offsetTop
+  fitCovers()
   view?.resize(w,h)
   if(oldDist && Math.abs(dist-oldDist)>h*.08)window.scrollTo(0,Math.round(position)*dist)
   read()
   request()
 }
 
-function render(p){
+function render(p,dt=0){
+  // The WebGL timeline pauses on the school book while the two interactive
+  // shelves move past it. The clothing and printing keyframes stay in sync.
+  const studioP=p-Math.min(2,Math.max(0,p-(papers-1)))
+  const shelves=ease((p-papers+.97)/.84)*ease((helping+.97-p)/.84)
   const a=Math.floor(p),b=Math.min(end,a+1),f=ease(p-a)
   const color=colors[a].map((c,i)=>Math.round(lerp(c,colors[b][i],f)))
   stage.style.backgroundColor='rgb('+color.join(',')+')'
-  body.classList.toggle('dark',(p>2.5&&p<7.5)||p>10.49)
-  body.classList.toggle('red',p>12.63)
+  body.classList.toggle('dark',(studioP>2.5&&studioP<7.5)||studioP>10.49)
+  body.classList.toggle('red',studioP>12.63)
   activate(Math.round(p))
   const leaving=ease(p/.85)
   const tagD=end-p
   const tagAngle=showMap?0:(Math.sin(time*1.15)*3.7-6+x*4)
   const tx=(portrait?0:.22)
   const ty=(.5-(base-tagHeight*.439)/h)+ease(tagD)*1.26
-  if(scene===7&&!reduced.matches&&time>=changeAt)choose((selected+1)%3)
-  wardrobe(p)
+  if(scene===uniforms&&!reduced.matches&&time>=changeAt)choose((selected+1)%3)
+  wardrobe(studioP)
+  paperShelf.draw(p-papers,time,x,y,dt)
+  guideShelf.draw(p-helping,time,x,y,dt)
   for(let i=0;i<count;i++){
     const {el,art,copy}=layers[i]
     const delta=p-i,d=Math.abs(delta)
-    const visible=d<(art?1.46:1.04)
+    const visible=d<(art?1.46:1)
     el.style.visibility=visible?'visible':'hidden'
     if(!visible)continue
     if(i===0){
@@ -168,7 +182,7 @@ function render(p){
       }
     }
   }
-  view?.draw(p,time,x,y,{x:tx,y:ty})
+  view?.draw(studioP,time,x,y,{x:tx,y:ty},shelves)
 }
 
 function syncVideos(){
@@ -215,10 +229,11 @@ document.addEventListener('click',e=>{
   const i=lookup(a.hash)
   if(i<0)return
   e.preventDefault()
-  if(a.closest('nav')&&matchMedia('(max-width:990px),(max-aspect-ratio:1/1)').matches)toggle.focus()
+  if(a.closest('nav')&&toggle.offsetWidth)toggle.focus()
   navigate(i)
 })
 document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]'))return
   if(e.key==='Escape'){
     const open=dropdowns.find(t=>!t.nextElementSibling.hidden)
     if(open)open.focus()
@@ -227,6 +242,12 @@ document.addEventListener('keydown',e=>{
     return
   }
   if(e.altKey||e.ctrlKey||e.metaKey)return
+  if((scene===papers||scene===helping)&&!nav.classList.contains('shown')&&!header.contains(e.target)&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault()
+    const shelf=scene===papers?paperShelf:guideShelf
+    shelf.advance(e.key==='ArrowRight'?1:-1)
+    return
+  }
   const idx=({ArrowRight:scene+1,ArrowLeft:scene-1,PageDown:scene+1,PageUp:scene-1,Home:0,End:end})[e.key]
   if(idx!==undefined){e.preventDefault();navigate(idx)}
 })
@@ -245,7 +266,7 @@ let swipe
 window.addEventListener('wheel',interrupt,{passive:true})
 window.addEventListener('touchstart',e=>{
   interrupt()
-  swipe=e.touches.length===1?e.touches[0]:null
+  swipe=e.touches.length===1&&!e.target.closest('.bookshelf,dialog,nav')?e.touches[0]:null
 },{passive:true})
 window.addEventListener('touchend',e=>{
   if(!swipe)return
@@ -257,6 +278,7 @@ window.addEventListener('touchend',e=>{
 // Keep scrolling native. The eased resting interval holds a chapter in view
 // while the visitor reads. A pause inside a transition settles the artwork.
 function read(){
+  if(document.querySelector('dialog[open]'))return
   const raw=clamp(scrollY/(dist*end))*end
   const floor=Math.floor(raw)
   const local=raw-floor
@@ -291,12 +313,13 @@ function loop(now){
   x=still?0:lerp(x,mouseX,1-Math.exp(-dt*4))
   y=still?0:lerp(y,mouseY,1-Math.exp(-dt*4))
   if(position!==goal||still||now-prevRender>24){
-    render(position)
+    render(position,Math.min(.12,(now-prevRender)/1000))
     prevRender=now
   }
   if(!still||navigating||position!==goal)request()
 }
 function boot(){
+  get('main').style.setProperty('--scenes',count)
   root.classList.add('animated')
   try{
     view=studio(canvas)
@@ -312,6 +335,13 @@ function boot(){
     if(view)root.classList.add('enhanced')
   })
   document.fonts.ready.then(measure)
+  // Centre the same shelf again after focus returns to a transformed book.
+  get('#detail').addEventListener('close',()=>{
+    if(!navigating&&(scene===papers||scene===helping)){
+      window.scrollTo(0,Math.round(scene*dist))
+      read()
+    }
+  })
   window.addEventListener('resize',measure)
   reduced.addEventListener('change',()=>{syncVideos();request()})
   document.addEventListener('visibilitychange',()=>{

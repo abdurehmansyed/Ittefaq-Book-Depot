@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f6f4">
 <title>Ittefaq Book Depot — Books, Stationery &amp; Uniforms in Mandi Bahauddin</title>
-<meta name="description" content="Visit Ittefaq Book Depot on King Road near GHSS, Sohawa, Mandi Bahauddin for textbooks, BS books, notebooks, stationery, school uniforms, sports gear, printing and photocopies. In-store shopping only.">
-<link rel="canonical" href="https://abdurehmansyed.github.io/Ittefaq-Book-Depot/">
+<meta name="description" content="Ittefaq Book Depot, King Road near GHSS, Sohawa, Mandi Bahauddin. Punjab model papers, Scholar helping books, textbooks, uniforms, stationery and printing. Open daily 6 AM to 9 PM.">
+<link rel="canonical" href="https://ittefaqbook.shop/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ittefaq Book Depot">
 <meta property="og:title" content="Ittefaq Book Depot — Mandi Bahauddin">
 <meta property="og:description" content="Discover school and university books, stationery, uniforms, sports gear and printing services on King Road near GHSS, Sohawa, Mandi Bahauddin. In-store shopping only.">
-<meta property="og:url" content="https://abdurehmansyed.github.io/Ittefaq-Book-Depot/">
-<meta property="og:image" content="https://abdurehmansyed.github.io/Ittefaq-Book-Depot/assets/shop-preview.jpg">
+<meta property="og:url" content="https://ittefaqbook.shop/">
+<meta property="og:image" content="https://ittefaqbook.shop/assets/shop-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ittefaq Book Depot with an open book, pencils and linked paper clips">
@@ -22,8 +22,9 @@
   "@context": "https://schema.org",
   "@type": "BookStore",
   "name": "Ittefaq Book Depot",
-  "url": "https://abdurehmansyed.github.io/Ittefaq-Book-Depot/",
+  "url": "https://ittefaqbook.shop/",
   "telephone": "+923217727200",
+  "openingHours": "Mo-Su 06:00-21:00",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "King Road near GHSS, Sohawa",
@@ -40,6 +41,7 @@
 </script>
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./storefront.css">
 <script defer src="./store.js"></script>
 </head>
 <body>
@@ -51,15 +53,21 @@
 <symbol id="phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 0 1 2-2h3l2 5-2.6 2.6a15 15 0 0 0 6 6L16 14l5 2v3a2 2 0 0 1-2 2C10.2 21 3 13.8 3 5Z"/></symbol>
 <symbol id="open" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M12 6Q7 3 2 4v14q5-1 10 2 5-3 10-2V4q-5-1-10 2v14"/></symbol>
 <symbol id="spark" viewBox="0 0 40 40"><path stroke="currentColor" stroke-width="6.5" d="M20 0v40M0 20h40M6 6l28 28M6 34 34 6"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85"/></symbol>
+<symbol id="find" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></g></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5M7 10.5h7M10.5 7v7"/></g></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></symbol>
 </svg>
 <header>
   <a class="logo" href="#home" aria-label="Ittefaq Book Depot home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>Ittefaq Book Depot</span></a>
   <nav id="navigation" aria-label="Main">
     <a href="#home">Home</a>
+    <a href="#model-papers">Model papers</a>
     <div class="dropdown">
       <button aria-controls="collection-menu" aria-expanded="false">Collections<svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1 5 5 5-5" stroke="currentColor" fill="none" stroke-width="1.7"/></svg></button>
       <div id="collection-menu" hidden>
         <a href="#books">School books</a>
+        <a href="#helping-books">Helping books</a>
         <a href="#university">University &amp; BS books</a>
         <a href="#registers">Registers &amp; copies</a>
         <a href="#notebooks">Ittefaq Notebooks</a>
@@ -95,9 +103,9 @@
         <a class="button explore" href="#books">Explore store<span><svg class="icon" aria-hidden="true"><use href="#open"/></svg></span></a>
       </div>
       <aside class="note">
-        <div class="percent">100%<svg class="icon" aria-hidden="true"><use href="#spark"/></svg></div>
-        <strong>In-store shopping</strong>
-        <p>Visit us on King Road near GHSS, Sohawa, Mandi Bahauddin.</p>
+        <a class="open-link" href="#visit"><span class="trading" aria-live="polite"><i aria-hidden="true"></i><b>Store hours</b><span>6:00 AM – 9:00 PM</span></span></a>
+        <p><a href="#visit">King Road near GHSS, Sohawa, Mandi Bahauddin.<svg class="icon" aria-hidden="true"><use href="#move"/></svg></a></p>
+        <strong>In-store shopping only</strong>
       </aside>
       <div class="wordmark" aria-label="Ittefaq">ITTEFAQ</div>
       <div class="poster" aria-hidden="true"></div>
@@ -107,10 +115,59 @@
         <div class="label">Textbooks</div>
         <h2>School <br>books<span>.</span></h2>
         
-        <p>Bring your class list to the shop. We?ll help you match each subject to the right textbook and edition.</p>
-        <a class="button ask" href="tel:+923217727200"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg>Call the store</a>
+        <p>Bring your class list. We’ll help you match each subject to the right textbook and edition.</p>
+        <div class="book-links"><a class="button" href="#model-papers">Model papers<svg class="icon" aria-hidden="true"><use href="#move"/></svg></a><a href="#helping-books">Helping books</a></div>
       </div>
-      <figure class="product"><img src="./assets/texts.webp" alt="A stack of red and black textbooks" width="800" height="1000" decoding="async"></figure>
+      <figure class="product"><img src="./assets/texts.webp" alt="A stack of red and black textbooks" width="800" height="1000" decoding="async">
+        <span class="volume textbook" data-cover="english" style="--binding:#cac8ac"><span class="face"><img src="./assets/ptb-english.webp" alt="Punjab English textbook for Class 10" decoding="async"></span><span class="spine"></span><span class="edges"></span></span>
+      </figure>
+    </section>
+    <section id="model-papers" class="scene collection" aria-label="Punjab model papers">
+      <div class="story">
+        <div class="label">Punjab · Classes 4–12</div>
+        <h2>Model papers<span>.</span></h2>
+        <div class="grades" role="group" aria-label="Choose a class"><button aria-label="Class 4">4</button><button aria-label="Class 5">5</button><button aria-label="Class 6">6</button><button aria-label="Class 7">7</button><button aria-label="Class 8">8</button><button aria-label="Class 9">9</button><button aria-label="Class 10">10</button><button aria-label="Class 11">11</button><button aria-label="Class 12">12</button></div>
+      </div>
+      <div class="shelf">
+        <div class="bookshelf" role="group" aria-label="Model paper covers">
+          <button class="volume" data-cover="index" style="--binding:#c13b20" data-caption="Primary" aria-label="Class 4 model papers"><span class="face"><span class="class-sheet" aria-hidden="true"><span><svg class="icon"><use href="#mark"/></svg>Ittefaq Book Depot</span><b>MODEL<br>PAPERS</b><i></i><em>CLASS <strong>4</strong></em><small>Punjab &nbsp; / &nbsp; Primary</small></span></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="index" style="--binding:#304ba1" data-caption="Primary" aria-label="Class 5 model papers"><span class="face"><span class="class-sheet" aria-hidden="true"><span><svg class="icon"><use href="#mark"/></svg>Ittefaq Book Depot</span><b>MODEL<br>PAPERS</b><i></i><em>CLASS <strong>5</strong></em><small>Punjab &nbsp; / &nbsp; Primary</small></span></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="index" style="--binding:#03756b" data-caption="Middle" aria-label="Class 6 model papers"><span class="face"><span class="class-sheet" aria-hidden="true"><span><svg class="icon"><use href="#mark"/></svg>Ittefaq Book Depot</span><b>MODEL<br>PAPERS</b><i></i><em>CLASS <strong>6</strong></em><small>Punjab &nbsp; / &nbsp; Middle</small></span></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="index" style="--binding:#ae3264" data-caption="Middle" aria-label="Class 7 model papers"><span class="face"><span class="class-sheet" aria-hidden="true"><span><svg class="icon"><use href="#mark"/></svg>Ittefaq Book Depot</span><b>MODEL<br>PAPERS</b><i></i><em>CLASS <strong>7</strong></em><small>Punjab &nbsp; / &nbsp; Middle</small></span></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="index" style="--binding:#613bb4" data-caption="Middle" aria-label="Class 8 model papers"><span class="face"><span class="class-sheet" aria-hidden="true"><span><svg class="icon"><use href="#mark"/></svg>Ittefaq Book Depot</span><b>MODEL<br>PAPERS</b><i></i><em>CLASS <strong>8</strong></em><small>Punjab &nbsp; / &nbsp; Middle</small></span></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="paper9" style="--binding:#e26942" data-caption="Physics" aria-label="Class 9 model papers"><span class="face"><img src="./assets/paper9.webp" alt="Hamdard Scholar Physics for Class 9" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="paper10" style="--binding:#173975" data-caption="English" aria-label="Class 10 model papers"><span class="face"><img src="./assets/paper10.webp" alt="Hamdard Scholar English for Class 10" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="paper11" style="--binding:#eeb232" data-caption="Chemistry" aria-label="Class 11 model papers"><span class="face"><img src="./assets/paper11.webp" alt="Scholar Easy Exam Chemistry for Class 11" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="paper12" style="--binding:#7f4b9e" data-caption="Biology" aria-label="Class 12 model papers"><span class="face"><img src="./assets/paper12.webp" alt="Scholar Easy Exam Biology for Class 12" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+        </div>
+        <div class="ledge" aria-hidden="true"></div>
+        <div class="shelf-bottom">
+          <div class="browse"><button class="direction prev" aria-label="Previous"><svg class="icon" aria-hidden="true"><use href="#move"/></svg></button><button class="book-caption" title="View details"><span></span><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg></button><button class="direction forward" aria-label="Next"><svg class="icon" aria-hidden="true"><use href="#move"/></svg></button></div>
+          <p>Ask for Scholar model papers in store. <a href="tel:+923217727200">Call to check your subject</a></p>
+        </div>
+      </div>
+    </section>
+    <section id="helping-books" class="scene collection" aria-label="Helping books for Classes 1 to 14">
+      <div class="story">
+        <div class="label">Classes 1–14</div>
+        <h2>Helping <br>books<span>.</span></h2>
+        <p>Find a guide for your class and subject. Explore the 2026 Scholar college series for Punjab.</p>
+        <div class="years" role="group" aria-label="Scholar college books"><button>Class 11</button><button>Class 12</button></div>
+        <a class="button ask" href="tel:+923217727200"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg>Check availability</a>
+      </div>
+      <div class="shelf">
+        <div class="bookshelf" role="group" aria-label="Scholar helping books">
+          <button class="volume" data-cover="guide" data-grade="11" data-caption="Chemistry" style="--binding:#047cb3" aria-label="View Chemistry for Class 11"><span class="face"><img src="./assets/chemistry11.webp" alt="Scholar Chemistry for Class 11, Punjab 2026" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="guide" data-grade="11" data-caption="Physics" style="--binding:#583188" aria-label="View Physics for Class 11"><span class="face"><img src="./assets/physics11.webp" alt="Scholar Physics for Class 11, Punjab 2026" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="guide" data-grade="11" data-caption="Mathematics" style="--binding:#ccb919" aria-label="View Mathematics for Class 11"><span class="face"><img src="./assets/mathematics11.webp" alt="Scholar Mathematics for Class 11, Punjab 2026" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="guide" data-grade="11" data-caption="Biology" style="--binding:#43842c" aria-label="View Biology for Class 11"><span class="face"><img src="./assets/biology11.webp" alt="Scholar Biology for Class 11, Punjab 2026" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="guide" data-grade="12" data-caption="Chemistry" style="--binding:#462764" aria-label="View Chemistry for Class 12"><span class="face"><img src="./assets/chemistry12.webp" alt="Scholar Chemistry for Class 12, Punjab 2026" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="guide" data-grade="12" data-caption="Physics" style="--binding:#027d69" aria-label="View Physics for Class 12"><span class="face"><img src="./assets/physics12.webp" alt="Scholar Physics for Class 12, Punjab 2026" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="guide" data-grade="12" data-caption="Mathematics" style="--binding:#072d60" aria-label="View Mathematics for Class 12"><span class="face"><img src="./assets/mathematics12.webp" alt="Scholar Mathematics for Class 12, Punjab 2026" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+          <button class="volume" data-cover="guide" data-grade="12" data-caption="Biology" style="--binding:#af1916" aria-label="View Biology for Class 12"><span class="face"><img src="./assets/biology12.webp" alt="Scholar Biology for Class 12, Punjab 2026" decoding="async"></span><span class="spine"></span><span class="edges"></span></button>
+        </div>
+        <div class="browse"><button class="direction prev" aria-label="Previous"><svg class="icon" aria-hidden="true"><use href="#move"/></svg></button><button class="book-caption" title="View details"><span></span><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg></button><button class="direction forward" aria-label="Next"><svg class="icon" aria-hidden="true"><use href="#move"/></svg></button></div>
+      </div>
     </section>
     <section id="university" class="scene chapter">
       <div class="story">
@@ -179,7 +236,7 @@
       <div class="story">
         <div class="label">Uniform accessories</div>
         <h2>School <br>caps<span>.</span></h2>
-        <p>Complete your school uniform with a cap. Bring your school?s colour requirements and try on a size in store.</p>
+        <p>Bring your school’s colour requirements and try on a cap in store to find a comfortable fit.</p>
         <a class="button ask" href="tel:+923217727200"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg>Call the store</a>
       </div>
       <figure class="product"><img src="./assets/cap.webp" alt="Navy school cap" width="800" height="1000" decoding="async"></figure>
@@ -217,6 +274,7 @@
      <div class="story">
       <div class="label">In-store shopping only</div>
       <h2>Visit our<br>store<span>.</span></h2>
+      <div class="today"><span class="trading" aria-live="polite"><i aria-hidden="true"></i><b>Store hours</b><span>6:00 AM – 9:00 PM</span></span><span>Daily · 6:00 AM – 9:00 PM</span><time class="pakistan"></time></div>
       <address><strong>King Road near GHSS, Sohawa,</strong><br>Mandi Bahauddin, Punjab, Pakistan</address>
       <a href="https://www.google.com/maps/place/Ittefaq+Book+Depot/@32.5491766,73.4725932,14.55z/data=!4m6!3m5!1s0x391f7d0f62d4121b:0x16a111113a82abc3!8m2!3d32.5484633!4d73.4707564!16s%2Fg%2F11h_2g201x?entry=ttu" class="button map" aria-label="Find Ittefaq Book Depot on Google Maps" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#pin"/></svg><span>Google Maps</span></a>
       <div class="details"><a class="call" href="tel:+923217727200"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg>0321 7727200</a><a href="https://www.tiktok.com/@ittefaqbook2677?_r=1&amp;_t=ZS-9CV8G6jlELi" class="social" aria-label="TikTok" title="TikTok" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#tt"/></svg></a><a href="https://web.facebook.com/p/Ittefaq-Book-Depot-100095110326043/?_rdc=1&amp;_rdr" class="social" aria-label="Facebook" title="Facebook" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#fb"/></svg></a></div>
@@ -238,11 +296,35 @@
     <canvas id="webgl" aria-hidden="true"></canvas>
   </div>
   <footer>
+    <button class="find-store" aria-label="Search products" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><span>Search products</span></button>
     <a class="next" href="#books"><i></i><span>Scroll to explore</span></a>
     <a class="call" href="tel:+923217727200"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg>0321 7727200</a>
   </footer>
  </div>
 </main>
+<dialog id="finder" aria-labelledby="find-title">
+  <div class="modal-body">
+    <button class="dismiss" aria-label="Close search"><svg class="icon" aria-hidden="true"><use href="#exit"/></svg></button>
+    <h2 id="find-title">Find in store<span>.</span></h2>
+    <label class="lookup"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><input type="search" placeholder="Try “Class 11”, “DJPS” or “shuttles”" aria-label="Search products and services" autocomplete="off" autofocus></label>
+    <div class="matches"></div>
+    <p class="no-results" hidden>Can’t find it? <a href="tel:+923217727200">Call 0321 7727200</a> to ask.</p>
+    <a class="quick-visit" href="#visit"><span class="trading" aria-live="polite"><i aria-hidden="true"></i><b>Store hours</b><span>6:00 AM – 9:00 PM</span></span><span>Visit us <svg class="icon" aria-hidden="true"><use href="#move"/></svg></span></a>
+  </div>
+</dialog>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="modal-body">
+    <button class="dismiss" aria-label="Close details"><svg class="icon" aria-hidden="true"><use href="#exit"/></svg></button>
+    <div class="detail-cover"></div>
+    <div class="detail-copy">
+      <div class="label"></div>
+      <h2 id="detail-title"></h2>
+      <p></p>
+      <a class="button" href="tel:+923217727200"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg>Check availability</a>
+      <a class="get-there" href="#visit">Visit the store <svg class="icon" aria-hidden="true"><use href="#move"/></svg></a>
+    </div>
+  </div>
+</dialog>
 <noscript><p>Call Ittefaq Book Depot at <a class="call" href="tel:+923217727200"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg>0321 7727200</a> for in-store shopping.</p></noscript>
 </body>
 </html>

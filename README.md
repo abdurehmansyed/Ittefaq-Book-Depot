@@ -1,8 +1,8 @@
 # Ittefaq Book Depot
 
-[Explore the store](https://abdurehmansyed.github.io/Ittefaq-Book-Depot/)
+[Explore the store](https://ittefaqbook.shop/)
 
-Ittefaq Book Depot is an in-store bookshop on King Road near GHSS, Sohawa, Mandi Bahauddin. Browse school and university books, stationery, uniforms, sports gear and printing services. Call **0321 7727200** for availability.
+Ittefaq Book Depot is an in-store bookshop on King Road near GHSS, Sohawa, Mandi Bahauddin. The shop is open daily from **6 AM to 9 PM** Pakistan time. Call **0321 7727200** for availability.
 
 ![Ittefaq Book Depot website](docs/assets/shop-preview.jpg)
 
@@ -14,7 +14,7 @@ GitHub Pages serves the `docs` folder on the `main` branch. The compiled JavaScr
 
 ## Maintenance
 
-Edit shop information and links in `docs/index.html` and visual styles in `docs/style.css`. To change the 3D scenes, edit `src` and rebuild the browser script.
+Edit shop information and links in `docs/index.html` and visual styles in `docs/style.css` and `docs/storefront.css`. The open sign in `src/storefront.js` uses Asia/Karachi time. Update it along with the displayed hours and structured data when opening times change. To change the 3D scenes, edit `src` and rebuild the browser script.
 
 ```sh
 npm ci
@@ -26,3 +26,16 @@ Serve `docs` with a local HTTP server to check changes. Push the updated files t
 The optional `npm run films` script recreates the videos. It uses Chrome and FFmpeg, configured through the `CHROME_PATH` and `FFMPEG` environment variables.
 
 The 3D animations use [Three.js](docs/assets/three-license.txt). The typeface is [Inter Tight](docs/assets/inter-tight-license.txt). Product illustrations are representative. The GS Tournament box photo is from [Muslim Sports](https://muslimsports.pk/products/gs-tournament-nylon-badminton-shuttlecock-white).
+
+## Book displays
+
+Use the search button or press `/` to find a section. Choose a class or swipe the shelf horizontally. Select the centre book for a larger view. The catalogue illustrates the range in store. Call to check exact editions and subjects.
+
+The school book display features a [Class 10 English textbook](https://mkg.com.pk/products/english-text-book-class-10th). Classes 4–8 use original Ittefaq class markers. The exam shelf shows examples from Hamdard Scholar for [Class 9](https://mkg.com.pk/products/hamdard-scholar-physics-9th-class-up-to-date-papers-exam-practice-2025) and [Class 10](https://mkg.com.pk/products/hamdard-scholar-english-10th-class-up-to-date-papers-exam-2025), and Scholar Easy Exam for [Class 11](https://scholarpublications.pk/shop/products/chemistry-11-easy-exam-up-to-date-solved-papers-2025-26) and [Class 12](https://scholarpublications.pk/shop/products/biology-12-easy-exam-up-to-date-solved-papers-2018-2025).
+
+Scholar Publications supplied the catalogue imagery on these product pages for the featured 2026 Punjab series.
+
+| Class | Subjects |
+| --- | --- |
+| 11 | [Chemistry](https://scholarpublications.pk/shop/products/chemistry-11-subjective-punjab-board), [Physics](https://scholarpublications.pk/shop/products/physics-11-subjective-punjab-board), [Mathematics](https://scholarpublications.pk/shop/products/mathematics-11-subjective-punjab-board), [Biology](https://scholarpublications.pk/shop/products/biology-11-subjective-punjab-board) |
+| 12 | [Chemistry](https://scholarpublications.pk/shop/products/chemistry-12-subjective-punjab-board), [Physics](https://scholarpublications.pk/shop/products/physics-12-subjective-punjab-board), [Mathematics](https://scholarpublications.pk/shop/products/mathematics-12-subjective-punjab-board), [Biology](https://scholarpublications.pk/shop/products/biology-12-subjective-punjab-board) |
